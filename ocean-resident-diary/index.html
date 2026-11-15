@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FBF9F0">
+  <title>Ocean Resident Diary</title>
+  <style>
+    :root{--ivory:#FBF9F0;--surface:#fffefa;--ink:#17302A;--muted:#566B63;--line:#E6E2CF;--foam:#D2EDE0;--lagoon:#3F9C80;--mango:#FFA51F;--warn-bg:#F7E8D7;--warn-line:#D69A55;--warn-ink:#65451F;--radius:14px;--pill:999px}
+    *{box-sizing:border-box}body{margin:0;background:var(--ivory);color:var(--ink);font:500 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}header,main{width:min(100% - 32px,720px);margin-inline:auto}header{padding:30px 0 8px}main{padding:8px 0 60px}h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.15;letter-spacing:-.035em;margin:0 0 12px}h1{font-size:clamp(30px,7vw,44px);font-weight:800}h2{font-size:23px;font-weight:800;margin-top:34px;border-bottom:1px solid var(--ink);padding-bottom:10px}h3{font-size:17px;margin:0 0 10px}.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--muted)}.intro{color:var(--muted);max-width:58ch;margin:0 0 20px}.wave{height:28px;margin:12px 0 18px;border-block:1px solid var(--line);position:relative}.wave:after{content:"";position:absolute;left:0;right:0;top:8px;height:10px;background:repeating-radial-gradient(ellipse at 50% 100%,transparent 0 8px,var(--lagoon) 9px 10px,transparent 11px 18px);opacity:.65}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field.full{grid-column:1/-1}label,.label{font-size:13px;font-weight:700;color:var(--muted)}input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);font:inherit}textarea{min-height:80px;resize:vertical}input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.hint{font-size:12px;color:var(--muted);margin:5px 0 0}.rowhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.session{border-top:1px solid var(--line);padding:14px 0}.session:first-of-type{border-top:0;padding-top:0}.session-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.session-grid .wide{grid-column:1/-1}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.btn{border:1px solid var(--ink);border-radius:var(--pill);padding:10px 16px;background:var(--ink);color:var(--ivory);font:700 14px/1.2 inherit;cursor:pointer;min-height:42px}.btn.secondary{background:transparent;color:var(--ink)}.btn.mango{background:var(--mango);border-color:var(--mango);color:var(--ink)}.btn.danger{background:transparent;border-color:#9b5743;color:#7c3724}.btn.small{font-size:12px;padding:7px 12px;min-height:34px}.status{min-height:23px;color:var(--muted);font-size:13px}.saved-list{display:grid;gap:8px}.saved-item{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px}.saved-item button{flex:0 0 auto}.callout{border-left:4px solid var(--mango);padding:10px 13px;background:#fff8e8;border-radius:0 10px 10px 0;font-size:14px}.hidden{display:none!important}.foot{font-size:12px;color:var(--muted);margin-top:24px}.separator{height:1px;background:var(--line);margin:22px 0}dialog{border:1px solid var(--line);border-radius:14px;max-width:480px;width:calc(100% - 28px);color:var(--ink);background:var(--ivory);padding:20px}dialog::backdrop{background:#17302a66}.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}.week-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){header,main{width:min(100% - 24px,720px)}.card{padding:14px}.grid,.week-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.session-grid{grid-template-columns:1fr 1fr}.saved-item{align-items:flex-start}.btn{padding-inline:13px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="topbar"><div class="eyebrow">Eat-Sleep-Surf · Ocean resident</div><button class="btn secondary small" id="exportBtn" type="button">Экспорт записей</button></div>
+  <h1>Ocean Resident Diary</h1>
+  <p class="intro">Короткие факты о воде, нагрузке и восстановлении. Записи сохраняются в этом браузере на этом устройстве.</p>
+  <div class="wave" aria-hidden="true"></div>
+</header>
+<main>
+  <div class="callout"><b>Перед поездкой:</b> нажми «Экспорт записей» и сохрани резервную копию. Очистка данных браузера может удалить записи. Этот дневник не отправляет их в интернет.</div>
+  <section class="card" aria-labelledby="dailyTitle">
+    <div class="rowhead"><div><div class="eyebrow">Запись дня</div><h2 id="dailyTitle" style="border:0;margin:4px 0 0;padding:0">Сегодня</h2></div><button id="newBtn" class="btn secondary small" type="button">Новая запись</button></div>
+    <form id="diaryForm">
+      <input id="recordId" type="hidden">
+      <div class="grid">
+        <div class="field"><label for="date">Дата</label><input id="date" name="date" type="date" required></div>
+        <div class="field"><label for="tripDay">День поездки</label><input id="tripDay" name="tripDay" type="number" min="1" placeholder="например, 4"></div>
+        <div class="field"><label for="position">Фактическая позиция цикла</label><select id="position" name="position"><option value="">Не выбирал / не подходит</option><option>Flat Spell</option><option>Ожидание свелла</option><option>Eve</option><option>Swell Day 1</option><option>Swell Day 2</option><option>Swell Day 3</option><option>Swell Tail</option><option>Post-Swell</option><option>Другое</option></select></div>
+        <div class="field"><label for="conditions">Прогноз и условия</label><input id="conditions" name="conditions" placeholder="свелл, ветер, прилив — если влияли"></div>
+      </div>
+      <h2>До нагрузки</h2>
+      <div class="grid">
+        <div class="field"><label for="sleepHours">Сон, часов</label><input id="sleepHours" name="sleepHours" type="number" min="0" max="24" step="0.25" inputmode="decimal"></div>
+        <div class="field"><label for="sleepQuality">Качество сна, 1–5</label><select id="sleepQuality" name="sleepQuality"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <div class="field"><label for="energy">Энергия утром, 1–5</label><select id="energy" name="energy"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <div class="field"><label for="fatigue">Усталость утром, 1–5</label><select id="fatigue" name="fatigue"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <div class="field"><label for="restingHr">Пульс покоя, если измеряешь регулярно</label><input id="restingHr" name="restingHr" type="number" min="30" max="220" inputmode="numeric" placeholder="уд/мин"></div>
+        <div class="field"><label for="prePain">Дискомфорт до выхода, 0–10</label><input id="prePain" name="prePain" type="number" min="0" max="10" inputmode="numeric" placeholder="зона — в заметке"></div>
+      </div>
+      <h2>План и факт</h2>
+      <div class="grid">
+        <div class="field"><label for="planned">Что предлагал цикл?</label><textarea id="planned" name="planned" placeholder="вода, сухая работа, восстановление"></textarea></div>
+        <div class="field"><label for="actual">Что сделал?</label><textarea id="actual" name="actual" placeholder="как получилось фактически"></textarea></div>
+        <div class="field full"><label for="changeReason">Если изменил план — почему?</label><input id="changeReason" name="changeReason" placeholder="условия, самочувствие, время, другое"></div>
+        <div class="field"><label for="dryland">Сухая работа</label><select id="dryland" name="dryland"><option value="">Не было</option><option>Activation</option><option>Light Strength</option><option>Breathing</option><option>MFR</option><option>Mobility</option><option>Сочетание процедур</option><option>Другое</option><option>Пропустил по плану</option></select></div>
+        <div class="field"><label for="dryMinutes">Время, минут</label><input id="dryMinutes" name="dryMinutes" type="number" min="0" max="300" inputmode="numeric"></div>
+      </div>
+      <h2>Сессии в воде</h2>
+      <p class="hint">Добавь по строке на каждую сессию. Время — суммарное время в воде, не время на пляже.</p>
+      <div id="sessions"></div>
+      <button class="btn secondary small" id="addSession" type="button">＋ Добавить сессию</button>
+      <div class="grid" style="margin-top:14px">
+        <div class="field"><label for="afterFeel">После последней сессии: плечи, поясница, ноги</label><input id="afterFeel" name="afterFeel" placeholder="зона и сила 0–10, например: плечо 2/10"></div>
+        <div class="field"><label for="nextMorning">Осталось на следующее утро?</label><select id="nextMorning" name="nextMorning"><option value="">Пока не знаю</option><option>Нет</option><option>Да</option><option>Не уверен</option></select></div>
+        <div class="field full"><label for="observation">Что удивило или повлияло на решение о нагрузке?</label><textarea id="observation" name="observation"></textarea></div>
+        <div class="field"><label for="useful">Что в плане было удобно?</label><textarea id="useful" name="useful"></textarea></div>
+        <div class="field"><label for="friction">Чего не хватило или что мешало?</label><textarea id="friction" name="friction"></textarea></div>
+        <div class="field"><label for="fact">Факт, который хочу сохранить</label><textarea id="fact" name="fact"></textarea></div>
+        <div class="field"><label for="hypothesis">Идея для проверки (гипотеза)</label><textarea id="hypothesis" name="hypothesis"></textarea></div>
+      </div>
+      <div class="actions"><button class="btn mango" type="submit">Сохранить день</button><button class="btn secondary" id="clearBtn" type="button">Очистить форму</button></div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section aria-labelledby="savedTitle">
+    <h2 id="savedTitle">Сохранённые дни</h2>
+    <div id="savedList" class="saved-list"></div>
+    <p class="hint" id="emptyHint">Пока нет записей. Сохрани первую после дня в океане.</p>
+  </section>
+
+  <section class="card" aria-labelledby="weeklyTitle">
+    <div class="eyebrow">Раз в 7 дней</div><h2 id="weeklyTitle" style="margin-top:4px">Недельный разбор</h2>
+    <form id="weeklyForm">
+      <input id="weeklyId" type="hidden">
+      <div class="grid">
+        <div class="field"><label for="weekStart">Начало периода</label><input id="weekStart" type="date" required></div>
+        <div class="field"><label for="weekEnd">Конец периода</label><input id="weekEnd" type="date" required></div>
+        <div class="field"><label for="waterDays">Дней с серфингом</label><input id="waterDays" type="number" min="0" max="7"></div>
+        <div class="field"><label for="waterHours">Часов в воде за неделю</label><input id="waterHours" type="number" min="0" max="100" step="0.25"></div>
+        <div class="field"><label for="streak">Самая длинная серия дней подряд</label><input id="streak" type="number" min="0" max="7"></div>
+        <div class="field"><label for="dryCount">Сухих сессий / среднее время</label><input id="dryCount" placeholder="например, 3 / 22 мин"></div>
+        <div class="field"><label for="weeklyRecovery">Сон, усталость, повторяющийся дискомфорт</label><textarea id="weeklyRecovery"></textarea></div>
+        <div class="field"><label for="weeklyBarriers">Что чаще мешало выполнить план?</label><textarea id="weeklyBarriers"></textarea></div>
+        <div class="field"><label for="weeklyFit">Где цикл совпал с реальностью?</label><textarea id="weeklyFit"></textarea></div>
+        <div class="field"><label for="weeklyGap">Где пришлось решать самому?</label><textarea id="weeklyGap"></textarea></div>
+        <div class="field full"><label for="weeklyIdea">Что проверить или изменить дальше? Запиши как гипотезу</label><textarea id="weeklyIdea"></textarea></div>
+      </div>
+      <div class="actions"><button class="btn mango" type="submit">Сохранить разбор</button><button class="btn secondary" id="weeklyClear" type="button">Очистить</button></div>
+      <div class="status" id="weeklyStatus" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="srsTitle">
+    <div class="eyebrow">Отдельно от личного дневника</div><h2 id="srsTitle" style="margin-top:4px">Проверка SRS с участником</h2>
+    <p class="hint">Заполняй только с согласия участника. Локально хранится на этом устройстве вместе с дневником; для передачи выбери экспорт.</p>
+    <form id="srsForm">
+      <input id="srsId" type="hidden">
+      <div class="grid">
+        <div class="field"><label for="participant">Участник или код</label><input id="participant"></div>
+        <div class="field"><label for="srsDate">Дата</label><input id="srsDate" type="date"></div>
+        <div class="field"><label for="srsContext">Контекст</label><input id="srsContext" placeholder="до/после трипа, день заезда"></div>
+        <div class="field"><label for="consent">Согласие на заметку/цитату</label><select id="consent"><option value="">Не уточнял</option><option>Заметки для разработки</option><option>Цитата анонимно</option><option>Цитата с именем</option><option>Не использовать публично</option></select></div>
+        <div class="field"><label for="srsHome">SRS дома: баллы и зоны</label><textarea id="srsHome"></textarea></div>
+        <div class="field"><label for="srsRepeat">Повторный SRS: баллы и зоны</label><textarea id="srsRepeat"></textarea></div>
+        <div class="field"><label for="srsConditions">Отличия условий прохождения</label><textarea id="srsConditions" placeholder="усталость, боль, место, время, помощь"></textarea></div>
+        <div class="field"><label for="srsQuestions">Что вызвало вопросы в инструкции?</label><textarea id="srsQuestions"></textarea></div>
+        <div class="field"><label for="srsObservation">Наблюдение в движении и слова участника</label><textarea id="srsObservation" placeholder="не ставь диагноз и не объединяй с баллом"></textarea></div>
+        <div class="field"><label for="srsQuote">Отзыв / цитата, если разрешено</label><textarea id="srsQuote"></textarea></div>
+      </div>
+      <div class="actions"><button class="btn mango" type="submit">Сохранить заметку SRS</button><button class="btn secondary" id="srsClear" type="button">Очистить</button></div>
+      <div class="status" id="srsStatus" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+  <p class="foot">Самопроверка Surf-Ready Score не является диагностикой. Наблюдение тренера и результат теста — разные источники информации.</p>
+</main>
+<dialog id="confirmDialog"><p id="confirmText">Удалить запись?</p><div class="actions"><button class="btn danger" id="confirmYes" type="button">Удалить</button><button class="btn secondary" id="confirmNo" type="button">Оставить</button></div></dialog>
+<script>
+(()=>{
+  'use strict';
+  const KEY='ess-ocean-resident-diary-v1';
+  const $=id=>document.getElementById(id);
+  const today=new Date();
+  const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const blank=()=>({days:[],weeks:[],srs:[]});
+  let data;
+  try{data=JSON.parse(localStorage.getItem(KEY)||'null')||blank()}catch(_){data=blank()}
+  const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+  const val=id=>$(id).value.trim();
+  const setStatus=(id,msg)=>$(id).textContent=msg;
+  function addSession(item={}){
+    const box=document.createElement('div');box.className='session';
+    box.innerHTML=`<div class="rowhead"><b class="session-label">Сессия</b><button type="button" class="btn danger small remove-session">Убрать</button></div><div class="session-grid"><div class="field"><label>Время в воде, минут</label><input data-k="minutes" type="number" min="0" max="600" inputmode="numeric" value="${esc(item.minutes||'')}"></div><div class="field"><label>Нагрузка после, 1–10</label><input data-k="load" type="number" min="1" max="10" inputmode="numeric" value="${esc(item.load||'')}"></div><div class="field"><label>Сложность условий, 1–5</label><input data-k="difficulty" type="number" min="1" max="5" inputmode="numeric" value="${esc(item.difficulty||'')}"></div><div class="field"><label>Что ограничило / помогло?</label><input data-k="note" value="${esc(item.note||'')}"></div></div>`;
+    box.querySelector('.remove-session').addEventListener('click',()=>{box.remove();renumber()});$('sessions').append(box);renumber();
+  }
+  function renumber(){[...$('sessions').children].forEach((el,i)=>el.querySelector('.session-label').textContent=`Сессия ${i+1}`)}
+  function sessions(){return [...$('sessions').children].map(el=>Object.fromEntries([...el.querySelectorAll('[data-k]')].map(x=>[x.dataset.k,x.value.trim()]))).filter(x=>Object.values(x).some(Boolean))}
+  const dayFields=['date','tripDay','position','conditions','sleepHours','sleepQuality','energy','fatigue','restingHr','prePain','planned','actual','changeReason','dryland','dryMinutes','afterFeel','nextMorning','observation','useful','friction','fact','hypothesis'];
+  function readFields(ids){return Object.fromEntries(ids.map(id=>[id,$(id).value.trim()]))}
+  function writeFields(obj,ids){ids.forEach(id=>$(id).value=obj[id]??'')}
+  function resetDay(){ $('diaryForm').reset();$('recordId').value='';$('date').value=localDate;$('sessions').replaceChildren();addSession();setStatus('status','') }
+  function render(){
+    const list=$('savedList');list.replaceChildren();$('emptyHint').classList.toggle('hidden',data.days.length>0);
+    [...data.days].sort((a,b)=>b.date.localeCompare(a.date)).forEach(rec=>{
+      const row=document.createElement('div');row.className='saved-item';
+      const total=rec.sessions.reduce((n,s)=>n+(Number(s.minutes)||0),0);
+      const details=[rec.position,`${rec.sessions.length} сесс.`,total?`${(total/60).toFixed(1)} ч в воде`:null].filter(Boolean).join(' · ');
+      row.innerHTML=`<div><b>${esc(rec.date)}</b><div class="hint">${esc(details||'Без сессий')}</div></div><div class="actions" style="margin:0"><button class="btn secondary small edit" type="button">Открыть</button><button class="btn danger small delete" type="button">Удалить</button></div>`;
+      row.querySelector('.edit').onclick=()=>loadDay(rec.id);row.querySelector('.delete').onclick=()=>confirmDelete('Удалить дневную запись за '+rec.date+'?',()=>{data.days=data.days.filter(x=>x.id!==rec.id);save();render()});list.append(row);
+    });
+  }
+  function loadDay(id){const rec=data.days.find(x=>x.id===id);if(!rec)return;writeFields(rec,dayFields);$('recordId').value=rec.id;$('sessions').replaceChildren();(rec.sessions.length?rec.sessions:[{}]).forEach(addSession);setStatus('status','Открыта сохранённая запись. После правок нажми «Сохранить день».');window.scrollTo({top:0,behavior:'smooth'})}
+  $('addSession').onclick=()=>addSession();$('newBtn').onclick=resetDay;$('clearBtn').onclick=resetDay;
+  $('diaryForm').addEventListener('submit',e=>{e.preventDefault();const id=$('recordId').value||uid();const rec={id,...readFields(dayFields),sessions:sessions(),updatedAt:new Date().toISOString()};const i=data.days.findIndex(x=>x.id===id);if(i<0)data.days.push(rec);else data.days[i]=rec;save();render();$('recordId').value=id;setStatus('status','Запись сохранена в этом браузере.')});
+  const weekFields=['weekStart','weekEnd','waterDays','waterHours','streak','dryCount','weeklyRecovery','weeklyBarriers','weeklyFit','weeklyGap','weeklyIdea'];
+  $('weekStart').value=localDate;$('weekEnd').value=localDate;
+  $('weeklyForm').addEventListener('submit',e=>{e.preventDefault();const id=$('weeklyId').value||uid();const rec={id,...readFields(weekFields),updatedAt:new Date().toISOString()};const i=data.weeks.findIndex(x=>x.id===id);if(i<0)data.weeks.push(rec);else data.weeks[i]=rec;save();$('weeklyId').value=id;setStatus('weeklyStatus','Недельный разбор сохранён.')});
+  $('weeklyClear').onclick=()=>{$('weeklyForm').reset();$('weeklyId').value='';$('weekStart').value=localDate;$('weekEnd').value=localDate;setStatus('weeklyStatus','')};
+  const srsFields=['participant','srsDate','srsContext','consent','srsHome','srsRepeat','srsConditions','srsQuestions','srsObservation','srsQuote'];$('srsDate').value=localDate;
+  $('srsForm').addEventListener('submit',e=>{e.preventDefault();const id=$('srsId').value||uid();const rec={id,...readFields(srsFields),updatedAt:new Date().toISOString()};const i=data.srs.findIndex(x=>x.id===id);if(i<0)data.srs.push(rec);else data.srs[i]=rec;save();$('srsId').value=id;setStatus('srsStatus','Заметка SRS сохранена отдельно от дневных записей.')});
+  $('srsClear').onclick=()=>{$('srsForm').reset();$('srsId').value='';$('srsDate').value=localDate;setStatus('srsStatus','')};
+  let deleteAction=null;function confirmDelete(msg,action){deleteAction=action;$('confirmText').textContent=msg;$('confirmDialog').showModal()}$('confirmNo').onclick=()=>$('confirmDialog').close();$('confirmYes').onclick=()=>{if(deleteAction)deleteAction();deleteAction=null;$('confirmDialog').close()};
+  $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({format:'ESS Ocean resident diary',version:1,exportedAt:new Date().toISOString(),...data},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ocean-resident-diary-${localDate}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+  resetDay();$('srsDate').value=localDate;render();
+})();
+</script>
+</body>
+</html>
