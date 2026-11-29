@@ -131,7 +131,7 @@ h1 { font-size: clamp(36px, 10vw, 58px); line-height: 1; font-weight: 800; lette
 .it details p { font-size: 13.5px; color: var(--muted); margin-top: 4px; white-space: pre-line; }
 .vph { margin-top: 8px; aspect-ratio: 16 / 9; max-width: 100%; width: 100%; border: 1.5px dashed var(--line); border-radius: 10px; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 600 13px/1.3 var(--f-display); color: var(--muted); }
 .vph span { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--muted); display: grid; place-items: center; font-size: 13px; padding-left: 3px; }
-video.vid { display: block; width: 100%; max-width: 300px; aspect-ratio: 9 / 16; object-fit: cover; margin-top: 8px; border-radius: 10px; background: var(--ink); }
+video.vid { display: block; width: 100%; max-width: 300px; aspect-ratio: 9 / 16; object-fit: contain; margin-top: 8px; border-radius: 10px; background: var(--ink); }
 .vlink { display: inline-block; margin-top: 8px; }
 .own { padding: 12px 16px; border-top: 1px dashed var(--line); font-size: 14px; color: var(--muted); }
 .own b { color: var(--ink); }
@@ -646,6 +646,44 @@ function fill() {
   else { zf.hidden = true; $("zman").open = true; }
 }
 
+var exerciseClips = {
+  "m1-arch": {"base": "m1-arch_base", "p1": "m1-arch_p1", "r1": "m1-arch_r1"},
+  "m1-birddog": {"p1": "m1-birddog_p1", "p2": "m1-birddog_p2", "r1": "m1-birddog_r1-base", "base": "m1-birddog_r1-base", "r2": "m1-birddog_r2"},
+  "m1-burpee": {"base": "m1-burpee_base", "p1": "m1-burpee_p1", "r1": "m1-burpee_r1", "r2": "m1-burpee_r2"},
+  "m1-extension": {"base": "m1-extension_base", "r1": "m1-extension_r1", "r2": "m1-extension_r2"},
+  "m1-hold": {"base": "m1-hold_base", "p1": "m1-hold_p1", "p2": "m1-hold_p2", "r2": "m1-hold_r2-r1", "r1": "m1-hold_r2-r1"},
+  "m1-pails": {"base": "m1-pails_base", "p1": "m1-pails_p1", "r1": "m1-pails_r1", "r2": "m1-pails_r2"},
+  "m1-pallof": {"base": "m1-pallof_base", "p1": "m1-pallof_p1", "r1": "m1-pallof_r1", "r2": "m1-pallof_r2"},
+  "m1-raises": {"r1": "m1-raises_r1-base-p1", "base": "m1-raises_r1-base-p1", "p1": "m1-raises_r1-base-p1", "r2": "m1-raises_r2"},
+  "m1-rotation": {"base": "m1-rotation_base-p1", "p1": "m1-rotation_base-p1", "r2": "m1-rotation_r2-r1", "r1": "m1-rotation_r2-r1"},
+  "m1-row": {"r2": "m1-row_r2-r1-base-p1", "r1": "m1-row_r2-r1-base-p1", "base": "m1-row_r2-r1-base-p1", "p1": "m1-row_r2-r1-base-p1"},
+  "m1-squat": {"p1": "m1-squat_p1", "r1": "m1-squat_r1-base", "base": "m1-squat_r1-base", "r2": "m1-squat_r2"},
+  "m2-catch": {"r1": "m2-catch_r1-base-p1", "base": "m2-catch_r1-base-p1", "p1": "m2-catch_r1-base-p1", "r2": "m2-catch_r2"},
+  "m2-pull": {"p1": "m2-pull_p1", "r1": "m2-pull_r1-base", "base": "m2-pull_r1-base", "r2": "m2-pull_r2"},
+  "m3-arch": {"base": "m3-arch_base", "r1": "m3-arch_r1", "p1": "m3-arch-p1p2", "p2": "m3-arch-p1p2"},
+  "m3-popup": {"base": "m3-popup_base", "p1": "m3-popup_p1", "r1": "m3-popup_r1"},
+  "m3-pushup": {"base": "m3-pushup_base-p1", "p1": "m3-pushup_base-p1", "r1": "m3-pushup_r1"},
+  "m3-rise": {"base": "m3-rise_base", "p1": "m3-rise_p1", "r1": "m3-rise_r1", "r2": "m3-rise_r2"},
+  "m3-tuck": {"base": "m3-tuck_base", "p1": "m3-tuck_p1", "p2": "m3-tuck_p2", "r1": "m3-tuck_r1", "r2": "m3-tuck_r2"},
+  "m4-catch": {"p1": "m4-catch_p1", "r1": "m4-catch_r1-base", "base": "m4-catch_r1-base"},
+  "m4-pbt": {"p1": "m4-pbt_p1", "v1": "m4-pbt_v1", "v2": "m4-pbt_v2", "v3": "m4-pbt_v3"},
+  "m4-stance": {"p1": "m4-stance_p1", "r1": "m4-stance_r1-base", "base": "m4-stance_r1-base", "r2": "m4-stance_r2"},
+  "m4-ybal": {"p1": "m4-ybal_p1", "r1": "m4-ybal_r1-base", "base": "m4-ybal_r1-base"},
+  "m2-endurance": {"p1": "m2-pull_p1", "r1": "m2-pull_r1-base", "base": "m2-pull_r1-base", "r2": "m2-pull_r2"}
+};
+function exerciseVideo(exercise, step, variant) {
+  var clips = exerciseClips[exercise.id] || {};
+  var stem = clips[(step || "").toLowerCase()];
+  var html = "";
+  if (variant) {
+    html = clipPlayer(clips["v" + variant.key]);
+  }
+  return html + (stem ? clipPlayer(stem) : html ? "" : videoHtml(exercise.video, step));
+}
+function clipPlayer(stem) {
+  var path = "video/" + stem;
+  return videoHtml({type: "file", src: path + ".mp4", poster: path + ".jpg"});
+}
 function videoHtml(v, used) {
   if (v && v.steps && v.steps.indexOf(used) < 0) v = null;
   if (v && v.type === "file" && v.src) return '<video class="vid" controls playsinline muted loop preload="none" src="' + esc(v.src) + '"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + '></video>';
@@ -681,7 +719,8 @@ function weekHtml(phase, st, ps, ao, pd) {
     h += '<div class="sess' + (tag ? " next" : "") + '"><h3><b>Сессия ' + s.session + (tag ? '<em class="nt">' + tag + '</em>' : '') + '</b><span>' + s.items.length + ' упражнений' + (go ? ', тейпер' : '') + '</span></h3>';
     s.items.forEach(function (it) {
       var e = byId[it.ex];
-      if (e && e.variants) { var vv = pickVariant(e, it.wk, st.eff[it.mod]); e = Object.assign({}, e, { name: e.name + " · " + vv.name, levels: vv.levels, tip: vv.tip }); }
+      var vv = null;
+      if (e && e.variants) { vv = pickVariant(e, it.wk, st.eff[it.mod]); e = Object.assign({}, e, { name: e.name + " · " + vv.name, levels: vv.levels, tip: vv.tip }); }
       var step = st.eff[it.mod], d, warn = false, mod = it.mod, insteadOf = "", note = "";
       if (holdP2 && it.pos === 0) { step = "P1"; note = finHold ? " (P2 этого упражнения — в финишере сессии)" : " (P2 делается только финишером: он чередуется с Surf-Burpee)"; }
       if (it.fin && it.ex === HOLD_P2_ID) { step = "P2"; note = " (финишер: Rib Stack Hold P2, держим Rib Stack в утомлении)"; }
@@ -694,7 +733,7 @@ function weekHtml(phase, st, ps, ao, pd) {
       else { d = doseText(e, step, go, it.pos === 0, extra); warn = !!(d.early || d.closed); if (d.plus) d.text += e.boost ? " (+2 подхода: ударный Peak Set)" : " (+1 подход: ударный Peak Set)"; if (note) d.text += note; }
       var mn = insteadOf ? "М1 вместо " + insteadOf : mod === "М3L" ? "М3 лонгборд" : mod === "М3S" ? "М3 шортборд" : mod;
       h += '<div class="it"><div class="bl">' + esc(it.pos === 0 ? "Блок 0" : it.fin ? "Финишер" : it.acc ? "Акцент" : "Слот " + it.pos) + '<em>' + esc(mn) + '</em></div><div class="bd"><div class="nmx">' + esc(e.name) + (step && !warn ? '<span class="st">' + esc(d.used || step) + '</span>' : '') + '</div><p class="ds' + (warn ? " w" : "") + '">' + esc(d.text) + '</p>';
-      h += '<details><summary>Как выполнять</summary>' + videoHtml(e.video, d.used) + (d.how ? '<p>' + esc(d.how) + '</p>' : '') + (d.crit ? '<p>Дальше: ' + esc(d.crit) + '</p>' : '') + (e.tip ? '<p>' + esc(e.tip) + '</p>' : '') + '</details>';
+      h += '<details><summary>Как выполнять</summary>' + exerciseVideo(e, d.used, vv) + (d.how ? '<p>' + esc(d.how) + '</p>' : '') + (d.crit ? '<p>Дальше: ' + esc(d.crit) + '</p>' : '') + (e.tip ? '<p>' + esc(e.tip) + '</p>' : '') + '</details>';
       var sw = !insteadOf && mod === "М4" ? m4Swap(it.ex, it.wk) : null;
       if (sw && byId[sw] && step) { var so = byId[sw], sd = doseText(so, step, go, false, false); h += '<p class="swap">' + esc({ "m4-partner": "Есть партнёр?", "m4-slack": "Есть слэклайн?", "m4-board": "Есть балансборд?" }[sw] || "") + ' Можно заменить на <a href="' + LIB_URL + '#' + sw + '" target="_blank" rel="noopener">' + esc(so.name) + '</a>' + (sd.used && sd.used !== "любая" ? ' (' + esc(sd.used) + ')' : '') + ': ' + esc(sd.text) + '</p>'; }
       h += '</div></div>';
