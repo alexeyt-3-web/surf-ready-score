@@ -110,11 +110,17 @@ h1 { font-size: clamp(36px, 10vw, 58px); line-height: 1; font-weight: 800; lette
 .meta { margin-top: 12px; font-size: 14px; color: var(--muted); }
 .meta b { color: var(--ink); }
 .sess.next { border-color: var(--ink); }
+.workout-actions { display: flex; justify-content: flex-end; padding: 12px 16px; border-top: 1px solid var(--line); }
+.workout-status { display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px 12px; }
+.workout-undo { background: transparent; border: 0; padding: 8px 4px; min-height: 44px; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 520px) { .workout-actions .btn { width: 100%; } }
 .sess h3 b { font-weight: 800; }
 .sess h3 .nt { font-style: normal; margin-left: 8px; padding: 3px 8px; border-radius: 999px; background: var(--accent); color: var(--ink); font-size: 11.5px; }
 .sess { margin-top: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
 .sess > h3 { display: flex; justify-content: space-between; gap: 10px; padding: 12px 16px; font-size: 17px; font-weight: 800; border-bottom: 1px solid var(--line); background: var(--bg); }
 .sess > h3 span { font: 600 13px/1.6 var(--f-body); color: var(--muted); white-space: nowrap; }
+.sess.completed > h3 { background: #D2EDE0; align-items: center; flex-wrap: wrap; border-bottom: 0; }
+.completed .completion-check { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 800; }
 .sess > h3 b { min-width: 0; }
 .it { padding: 12px 16px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 78px 1fr; gap: 10px; }
 .sess > h3 + .it { border-top: 0; }
@@ -164,8 +170,20 @@ a { color: var(--accent-text); font-weight: 700; }
   .it .bl em { display: inline; margin-left: 6px; }
 }
 a.mark { color: inherit; text-decoration: none; } a.mark:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; border-radius: 4px; }
+#away { padding: clamp(38px,9vh,88px) 0; }
+.trip-card { padding: clamp(26px,6vw,52px); border-radius: 24px; background: #d2ede0; color: #17302a; }
+.trip-card h1 { margin: 22px 0 14px; font-size: clamp(44px,9vw,76px); line-height: 1.02; }
+.trip-card p { max-width: 32em; margin: 0 0 28px; }
+.trip-card .shore { display:block; margin-top:36px; letter-spacing: .12em; font-size: 14px; }
 </style>
-<div class="wrap">
+<div class="wrap" id="away" hidden><section class="trip-card">
+<div class="eyebrow">Eat-Sleep-Surf · Trips resident</div>
+<h1>Ты в трипе 🌊</h1>
+<p>Отличных волн! Когда вернёшься, здесь начнётся новый цикл подготовки.</p>
+<button type="button" class="btn main" id="returnTrip">Я вернулся из трипа</button>
+<small class="shore" id="awayDate"></small>
+</section></div>
+<div class="wrap" id="planner">
   <a class="mark" href="../" aria-label="На главную">ESS</a>
   <header class="hero">
     <div class="eyebrow">Trips resident · планирование</div>
@@ -464,32 +482,6 @@ function buildWeeks(phase, withShort, n, W, rs, opt) {
   }
   return out;
 }
-/* Границы фаз в днях от вылета назад; первая непустая фаза начинается с даты старта, чтобы округление не оставляло «дыр» */
-function phaseBounds(start, trip, lay) {
-  function add(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
-  var goS = add(trip, -Math.round(lay.go * 7)), psS = add(goS, -Math.round(lay.ps * 7)), bsS = add(psS, -Math.round(lay.bs * 7));
-  if (!(lay.fs > 0)) { if (lay.bs > 0) bsS = start; else if (lay.ps > 0) { psS = start; bsS = start; } else { goS = start; psS = start; bsS = start; } }
-  return [["Flat Spell", lay.fs, start, bsS], ["Building Swell", lay.bs, bsS, psS], ["Peak Set", lay.ps, psS, goS], ["Glass Off", lay.go, goS, trip]];
-}
-/* Весь план по датам: сессии каждой фазы, ротация непрерывна от фазы к фазе */
-function buildPlan(bounds, withShort, W, opt) {
-  var rs = newRot(), out = {};
-  bounds.forEach(function (b) {
-    var dates = b[1] > 0 ? sessionDates(b[2], b[3]) : [];
-    var ss = dates.length ? buildWeeks(b[0], withShort, dates.length, W, rs, opt) : [];
-    ss.forEach(function (s, k) { s.date = dates[k]; s.week = Math.floor(Math.round((dates[k] - b[2]) / 86400000) / 7) + 1; });
-    out[b[0]] = { start: b[2], end: b[3], weeks: b[1], sessions: ss };
-  });
-  return out;
-}
-/* Даты сессий фазы: 3 в неделю (день 0, 2, 4 от начала фазы), пока не кончится фаза */
-function sessionDates(start, end) {
-  var out = [], w = 0;
-  if (!start || !end || end <= start) return out;
-  for (;; w++) { var stop = false; [0, 2, 4].forEach(function (d) { var x = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7 * w + d); if (x < end) out.push(x); else stop = true; }); if (stop) break; if (w > 60) break; }
-  return out;
-}
-
 /* 6б. Отстающие зоны в Building Swell: М3 (ТБС+Сила) или М4 (Баланс) отстаёт, если его оценка зоны ≤ 1
    И ниже среднего по Кор+Плечи (то есть отстаёт от зон, которые задают Building Swell).
    Такой модуль получает +1 подход в своих слотах вместо полного слота (решение 09.10) */
@@ -558,7 +550,8 @@ var LIB_URL = "../library/";
 var SRS_URL = "../srs-team/";
 var SCORES = ["0", "0.3", "0.5", "0.7", "1", "1.3", "1.5", "1.7", "2"];
 var COLORS = { "Flat Spell": "s-fs", "Building Swell": "s-bs", "Peak Set": "s-ps", "Glass Off": "s-go" };
-var KEY = "ess-trip-v2";
+var tripDemo = new URLSearchParams(location.search).get("preview") === "trip";
+var KEY = tripDemo ? "ess-trip-demo-v1" : "ess-trip-v2";
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
 function dayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
@@ -575,8 +568,14 @@ function example() {
 }
 function blank() { return { baseZ: null, prevZ: null, zSrs: false, zAt: 0, ex: false, trip: "", start: "", z: {}, srs0: "", ext: false, red: false, gym: false, over: {}, tab: null, week: 1 }; }
 var state = example();
+if (tripDemo) {
+  state.ex = false;
+  state.trip = isoD(dayStart(new Date()));
+  state.start = isoD(addDays(new Date(), -56));
+}
 try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === "object") { state = blank(); for (var k in s) state[k] = s[k]; state.ex = false; } } catch (e) {}
 function importSrs() {
+  if (tripDemo) return false;
   var m = /^#z([0-9._]+)((?:-[perab][0-9.]+)*)$/.exec(location.hash || ""), src = null;
   if (m) {
     var v = m[1].split("_");
@@ -690,20 +689,45 @@ function videoHtml(v, used) {
   if (v && v.type === "link" && v.url) return '<a class="vlink" href="' + esc(v.url) + '" target="_blank" rel="noopener">Смотреть видео</a>';
   return '<div class="vph" aria-label="Видео появится позже"><span>▶</span>Видео скоро</div>';
 }
-function weekHtml(phase, st, ps, ao, pd) {
-  var short = !!st.eff["М3S"], go = phase === "Glass Off", bsw = phase === "Building Swell";
-  /* Сессии по реальным датам фазы; без дат — типовые 4 недели (Peak Set 3, Glass Off 2) */
-  var today = dayStart(new Date()), weeks, dates = [];
-  if (pd && pd.sessions && pd.sessions.length) { weeks = pd.sessions; dates = weeks.map(function (x) { return x.date; }); }
-  else weeks = buildWeeks(phase, short, 3 * (go ? 2 : phase === "Peak Set" ? 3 : 4), WMAP, null, ao);
-  var wl = []; weeks.forEach(function (s) { if (wl.indexOf(s.week) < 0) wl.push(s.week); });
-  var nextIdx = -1; if (dates.length && pd.start <= today) weeks.some(function (s, k) { if (s.date >= today) { nextIdx = k; return true; } return false; });
-  var defW = nextIdx >= 0 ? weeks[nextIdx].week : wl[0];
-  if (!state.weekPicked || wl.indexOf(state.week) < 0) state.week = defW;
-  var h = dates.length ? '<p class="meta">В фазе ' + dates.length + ' ' + (dates.length % 10 === 1 && dates.length % 100 !== 11 ? "сессия" : dates.length % 10 >= 2 && dates.length % 10 <= 4 && (dates.length % 100 < 12 || dates.length % 100 > 14) ? "сессии" : "сессий") + ': ' + fmt(dates[0]) + ' – ' + fmt(dates[dates.length - 1]) + '. Дни можно сдвигать, порядок сессий лучше сохранить.</p>' : '';
-  h += '<div class="tabs small" role="radiogroup" aria-label="Неделя">';
-  wl.forEach(function (w) { h += '<label class="tab"><input type="radio" name="wkn" value="' + w + '"' + (state.week === w ? " checked" : "") + '><span>Неделя ' + w + '</span></label>'; });
-  h += '</div><p class="meta"><b>Слоты:</b> ' + esc(SLOTS_TEXT[phase]) + '. ' + (go ? "~40 минут, без финишера." : "~45–50 минут: блок 0 ~5 мин, 5 упражнений по ~8 мин, в сессиях A и C финишер ~5 мин (Surf-Burpee через раз).") + '</p>';
+var previewOffset = 0;
+function workoutHtml(phase, st, ps, ao, segment, currentPhase) {
+  var go = phase === "Glass Off", today = dayStart(new Date());
+  var log = state.workouts || [], last = log[log.length - 1];
+  var rotation = last ? JSON.parse(JSON.stringify(last.rotation)) : newRot();
+  var phaseStart = segment && segment[2];
+  var firstWeek = currentPhase ? Math.floor(rotation.g / 3) + 1 : 1;
+  var firstDay = currentPhase ? today : phaseStart;
+  var weekCount = segment ? Math.max(1, Math.ceil((segment[3] - firstDay) / (7 * 86400000))) : (go ? 2 : phase === "Peak Set" ? 3 : 4);
+  previewOffset = Math.min(previewOffset, weekCount - 1);
+  var active = currentPhase && previewOffset === 0;
+  if (!currentPhase) rotation = newRot();
+  var nextIndex = rotation.g % 3;
+  if (previewOffset) {
+    buildWeeks(phase, !!st.eff["М3S"], previewOffset * 3 - nextIndex, WMAP, rotation, ao);
+    nextIndex = 0;
+  }
+  var sessions = [];
+  var h = '<div class="tabs small" role="radiogroup" aria-label="Неделя">';
+  for (var w = 0; w < weekCount; w++) {
+    h += '<label class="tab"><input type="radio" name="weekPreview" value="' + w + '"' + (w === previewOffset ? ' checked' : '') + '><span>Неделя ' + (firstWeek + w) + (currentPhase && w === 0 ? ' · сейчас' : '') + '</span></label>';
+  }
+  h += '</div><section id="workout"><h3>Неделя ' + (firstWeek + previewOffset) + '</h3>';
+  var dayInPhase = (currentPhase && phaseStart ? Math.max(0, Math.round((today - phaseStart) / 86400000)) : 0) + previewOffset * 7;
+  var undo = '<button type="button" class="workout-undo" id="undoWorkout">Отменить</button>';
+  var done = log.slice(-nextIndex);
+  for (var index = 0; index < 3; index++) {
+    if (index < nextIndex) {
+      var letter = "ABC"[index];
+      var entry = done.find(function (item) { return item.session === letter; });
+      sessions.push({ session: letter, past: true, entry: entry });
+      continue;
+    }
+    var session = buildWeeks(phase, !!st.eff["М3S"], 1, WMAP, rotation, ao)[0];
+    sessions.push(session);
+    if (active && index === nextIndex) {
+      pendingWorkout = { rotation: JSON.parse(JSON.stringify(rotation)), session: session.session, phase: phase, date: isoD(today) };
+    }
+  }
   if (go) h += '<div class="card" style="margin-top:12px"><p>Glass Off: те же ступени, подходов примерно вдвое меньше (уже пересчитано), темп и отдых прежние. Мобильность ТБС (PAILs/RAILs) через сессию, в полном объёме.</p></div>';
   var ZN = { shoulders: "Плечи", hips: "ТБС", core: "Кор", balance: "Баланс", strength: "Сила", ext: "разгибание (флаг)" }, wk = ao.weak || [];
   if (wk.length && !go) {
@@ -713,10 +737,15 @@ function weekHtml(phase, st, ps, ao, pd) {
   }
   if (phase === "Peak Set") h += '<div class="card" style="margin-top:12px"><h3>Ударные недели Peak Set</h3><p>Первые 2 недели фазы в М1 и М3 на один подход больше (асимметричный присед: 7 подходов вместо 5): сила и взрыв со спецификой серфа. Сессия выходит примерно на 5–7 минут длиннее. Если Peak Set длиннее 2 недель, остаток перед Glass Off идёт без добавки: это подвод к тейперу. Подход уже добавлен в дозировку.</p></div>';
   if (phase === "Peak Set" && ps && ps.kind === 0) h += '<div class="card warn" style="margin-top:12px"><h3>Щадящий Peak Set</h3><p>По SRS тейк-оф пока с промежуточным коленом и без прыжков. Взрывные варианты делай медленнее или пропускай. Это предупреждение, решение за тобой.</p></div>';
-  weeks.filter(function (s) { return s.week === state.week; }).forEach(function (s) {
+  sessions.forEach(function (s, index) {
+    if (s.past) {
+      var check = s.entry ? '<span class="completion-check" aria-hidden="true">✓</span>' : '';
+      h += '<div class="sess' + (s.entry ? ' completed' : '') + '"><h3><b>' + check + 'Сессия ' + s.session + (s.entry ? ' · Так держать!' : '') + '</b><span class="workout-status">' + (s.entry ? 'Пройдена · ' + fmt(parseD(s.entry.date)) : 'Ранее в цикле') + (active && s.entry && s.entry === last ? undo : '') + '</span></h3></div>';
+      return;
+    }
     var holdP2 = st.eff["М1"] === "P2" && s.items[0] && s.items[0].ex === HOLD_P2_ID && !(state.over["М1"] === "closed"), finHold = s.items.some(function (x) { return x.fin && x.ex === HOLD_P2_ID; });
-    var tag = s.date ? (s.date - today === 0 ? "сегодня" : s.idx === nextIdx ? "следующая" : "") : "";
-    h += '<div class="sess' + (tag ? " next" : "") + '"><h3><b>Сессия ' + s.session + (tag ? '<em class="nt">' + tag + '</em>' : '') + '</b><span>' + s.items.length + ' упражнений' + (go ? ', тейпер' : '') + '</span></h3>';
+    var nextBadge = active && index === nextIndex ? ' <em class="nt">следующая</em>' : '';
+    h += '<div class="sess"><h3><b>Сессия ' + s.session + nextBadge + '</b><span>' + s.items.length + ' упражнений' + (go ? ', тейпер' : '') + '</span></h3>';
     s.items.forEach(function (it) {
       var e = byId[it.ex];
       var vv = null;
@@ -727,7 +756,7 @@ function weekHtml(phase, st, ps, ao, pd) {
       if (it.fin && it.ex === "m2-pull") note = " (финишер: дополнительный Paddle Pull)";
       if (it.acc) note = " (акцент: " + ZN[it.acc] + ")";
       if (state.over[it.mod] === "closed" && it.alt) { insteadOf = it.mod === "М3L" ? "М3" : it.mod; e = byId[it.alt]; mod = "М1"; step = st.eff["М1"]; }
-      var extra = !insteadOf && psBoost(phase, mod, it, s.date && pd ? Math.round((s.date - pd.start) / 86400000) : (s.week - 1) * 7);
+      var extra = !insteadOf && psBoost(phase, mod, it, dayInPhase);
       if (state.ext && it.ex === "m1-extension") { d = { text: "Пропускаем (флаг разгибания): вместо него Bird Dog на своей ступени", how: "", crit: "" }; warn = true; }
       else if (!step && state.over[mod] !== "closed" && mod !== "М3S") { d = { text: "Нужна оценка зоны " + (mod === "М4" ? "Баланс" : mod === "М1" ? "Кор" : mod === "М2" ? "Плечи" : "ТБС и Сила") + " из SRS, чтобы выбрать ступень.", how: "", crit: "" }; warn = true; }
       else { d = doseText(e, step, go, it.pos === 0, extra); warn = !!(d.early || d.closed); if (d.plus) d.text += e.boost ? " (+2 подхода: ударный Peak Set)" : " (+1 подход: ударный Peak Set)"; if (note) d.text += note; }
@@ -739,9 +768,16 @@ function weekHtml(phase, st, ps, ao, pd) {
       h += '</div></div>';
     });
     if (state.gym && !go) h += '<div class="own"><b>+ свои упражнения</b> по желанию' + (phase === "Peak Set" ? ", без взрывной работы и прыжков" : "") + '.</div>';
+    if (active && index === nextIndex) h += '<div class="workout-actions"><button class="btn main" id="completeWorkout" type="button">Тренировка пройдена</button></div>';
     h += '</div>';
   });
-  return h;
+  if (active) {
+    var monday = isoD(addDays(today, -((today.getDay() + 6) % 7)));
+    var count = log.filter(function (entry) { return entry.date >= monday && entry.date <= isoD(today); }).length;
+    h += '<p class="meta">На этой неделе: ' + count + ' из 3.</p>';
+    if (last && nextIndex === 0) h += '<p class="meta">Неделя пройдена. Так держать! Последняя тренировка: ' + fmt(parseD(last.date)) + ', сессия ' + last.session + ' · ' + undo + '</p>';
+  }
+  return h + '</section>';
 }
 
 function n1(x) { return (Math.round(x * 10) / 10).toFixed(1).replace(".", ","); }
@@ -763,7 +799,36 @@ function retestHtml(zv) {
   return h;
 }
 
+var pendingWorkout;
+var renderedDay;
+function cycleSnapshot() {
+  var snapshot = Object.assign({}, state);
+  delete snapshot.cycles;
+  return snapshot;
+}
+$("returnTrip").onclick = function () {
+  if (!state.trip || state.trip > isoD(new Date())) return;
+  var cycles = (state.cycles || []).concat([cycleSnapshot()]);
+  state = Object.assign(blank(), {
+    cycles: cycles, justReturned: true, start: isoD(new Date()),
+    z: state.z, zAt: state.zAt, zSrs: state.zSrs, over: state.over,
+    ext: state.ext, red: state.red, bsLow: state.bsLow, gym: state.gym
+  });
+  previewOffset = 0;
+  fill(); save(); render();
+  $("welcome").scrollIntoView();
+};
 function render() {
+  renderedDay = isoD(new Date());
+  var away = !!state.trip && state.trip <= renderedDay;
+  $("away").hidden = !away;
+  $("planner").hidden = away;
+  if (away) {
+    pendingWorkout = null;
+    $("awayDate").textContent = "Вылет · " + fmt(parseD(state.trip));
+    return;
+  }
+  pendingWorkout = null;
   var zv = zoneVals(), st = steps(zv);
   $("retest").innerHTML = retestHtml(zv);
   renderMods(st);
@@ -776,7 +841,7 @@ function render() {
   if (trip) {
     var days = Math.round((trip - start) / 86400000), left = Math.round((trip - today) / 86400000);
     if (left < 0) { wk.hidden = false; wk.className = "badge"; wk.textContent = "Трип позади"; phaseNow = "После трипа"; }
-    else if (left === 0) { wk.hidden = false; wk.className = "badge"; wk.textContent = "Вылет сегодня. Хорошей воды!"; phaseNow = "После трипа"; }
+    else if (left === 0) { wk.hidden = false; wk.className = "badge"; wk.textContent = "Вылет сегодня. Отличных волн!"; phaseNow = "После трипа"; }
     else if (days <= 0) { wk.hidden = false; wk.className = "badge bad"; wk.textContent = "Дата старта позже вылета"; }
     else {
       wk.hidden = false; wk.className = "badge"; wk.textContent = "До трипа: " + nw(left / 7) + " нед. (" + left + " дн.)";
@@ -840,22 +905,58 @@ function render() {
 
   var avail = ["Flat Spell", "Building Swell", "Peak Set", "Glass Off"];
   var def = phaseNow === "После трипа" ? "Flat Spell" : phaseNow; state.lastDef = def;
+  if (state.lastPhase !== def) { state.tabPicked = false; previewOffset = 0; }
+  state.lastPhase = def;
   if (!state.tabPicked || avail.indexOf(state.tab) < 0) state.tab = def;
-  h += '<h2 class="sub-title">Неделя тренировок</h2><p class="meta">3 сессии в неделю. По умолчанию открыта текущая фаза, остальные можно посмотреть заранее. <a href="' + LIB_URL + '" target="_blank" rel="noopener">Вся библиотека упражнений</a></p><div class="stick"><div class="tabs" role="radiogroup" aria-label="Фаза">';
+  h += '<h2 class="sub-title">Неделя тренировок</h2><p class="meta">Ориентир — три сессии в неделю. Выбирай удобные дни. <a href="' + LIB_URL + '" target="_blank" rel="noopener">Вся библиотека упражнений</a></p><div class="stick"><div class="tabs" role="radiogroup" aria-label="Фаза">';
   avail.forEach(function (p) { h += '<label class="tab"><input type="radio" name="ph" value="' + p + '"' + (state.tab === p ? " checked" : "") + '><span>' + p + (p === def && lay ? " · сейчас" : "") + '</span></label>'; });
   var fp = [FINISHER]; if (st.eff["М1"] === "P2" && state.over["М1"] !== "closed") fp.push(HOLD_P2_ID); if (st.eff["М1"]) fp.push("m1-squat"); if (ORDER.indexOf(st.eff["М2"]) >= 3 && state.over["М2"] !== "closed") fp.push("m2-pull");
   var wz = weakZones(zv); if (state.ext && state.bsLow) wz.unshift("ext");
   var ao = { weak: wz, retest: !!state.prevZ, acc: { "Flat Spell": true, "Building Swell": true, "Peak Set": !!state.prevZ }, fin: fp };
-  var plan = lay ? buildPlan(phaseBounds(start, trip, lay), !!st.eff["М3S"], WMAP, ao) : null;
-  h += '</div></div>' + weekHtml(state.tab, st, ps, ao, plan ? plan[state.tab] : null);
+  var welcome = "";
+  if (state.justReturned) {
+    welcome = '<div class="card" id="welcome"><h3>Back on track!</h3><p>Ты вернулся. Новый цикл начинается с Flat Spell. Пересдай SRS, чтобы обновить стартовые оценки.</p>' + retestBtn() + ' <button class="workout-undo" id="undoReturn">Отменить возвращение</button></div>';
+  }
+  var segment = segs.find(function (item) { return item[0] === state.tab; });
+  h += '</div></div>' + welcome + workoutHtml(state.tab, st, ps, ao, segment, state.tab === def);
   if (state.gym) {
     var t = state.tab;
     h += '<div class="box2"><div class="card' + (t === "Glass Off" ? " warn" : "") + '"><h3>Свои тренировки в ' + t + '</h3>' + (t === "Glass Off" ? '<p><b>Glass Off: время отдать телу то, что ты накопил за подготовку.</b></p><p>Свои тренировки на эти дни лучше отменить, особенно силовые с отягощениями: они забирают ту самую свежесть, ради которой нужен тейпер. Хочется движения? Лёгкое кардио на среднем пульсе, во 2–3 пульсовой зоне, и всё.</p><p>Главное сейчас: сон, еда и отдых перед трипом. Режим Glass Off выстроен по научной практике периодизации, доверься ему.</p>' : '<p>Не ставь свои тренировки на те же группы мышц накануне сессии программы.</p><p>' + (t === "Peak Set" ? "В Peak Set без своей взрывной работы и плиометрики: она уже есть в программе." : "Свои силовые можно в дни без программы или после сессии.") + '</p>') + '</div></div>';
   }
   var txt = "SRS " + (srsNow === null ? "–" : srsNow.toFixed(1)) + (lay ? ". Трип " + fmt(trip) + ". " + segs.map(function (s) { return s[0] + " " + nw(s[1]) + " нед. с " + fmt(s[2]); }).join(", ") : "") + ". Ступени: " + MODS.map(function (m) { return m.name + " " + (st.eff[m.key] || "–"); }).join(", ") + ".";
   h += '<div class="actions"><button class="btn main" id="copy" type="button">Скопировать план</button><span class="tip" id="tip"></span></div>';
+  if (state.cycles && state.cycles.length) {
+    h += '<details><summary>История прошлых трипов</summary>';
+    state.cycles.slice().reverse().forEach(function (cycle) {
+      h += '<h3>Вылет ' + esc(cycle.trip) + '</h3>';
+      var entries = cycle.workouts || [];
+      h += entries.length ? '<ul>' + entries.map(function (entry) {
+        return '<li>' + esc(entry.date) + ' · ' + esc(entry.phase) + ' · Сессия ' + esc(entry.session) + '</li>';
+      }).join("") + '</ul>' : '<p>Тренировок с отметкой нет.</p>';
+    });
+    h += '</details>';
+  }
   res.innerHTML = h;
   try { var sk = res.querySelector(".stick"), wt = res.querySelector(".tabs.small"); if (sk && wt) sk.appendChild(wt); if (sk) Array.prototype.forEach.call(sk.querySelectorAll(".tabs"), function (t) { var c = t.querySelector("input:checked"); if (c && c.parentNode) t.scrollLeft = Math.max(0, c.parentNode.offsetLeft - 16); }); } catch (e) {}
+  if ($("undoReturn")) $("undoReturn").onclick = function () {
+    var cycles = state.cycles.slice();
+    state = Object.assign(blank(), cycles.pop(), {cycles: cycles});
+    fill(); save(); render(); $("away").scrollIntoView();
+  };
+  if ($("completeWorkout")) $("completeWorkout").onclick = function () {
+    if (pendingWorkout.date !== isoD(new Date())) { render(); return; }
+    if (!state.workouts) state.workouts = [];
+    state.workouts.push(pendingWorkout);
+    state.justReturned = false;
+    if (!state.start) state.start = pendingWorkout.date;
+    fill();
+    touch();
+    $("workout").scrollIntoView({ block: "start" });
+  };
+  if ($("undoWorkout")) $("undoWorkout").onclick = function () {
+    state.workouts.pop(); touch();
+    $("workout").scrollIntoView({ block: "start" });
+  };
   $("copy").onclick = function () {
     function done(ok) { $("tip").textContent = ok ? "Скопировано" : "Не вышло, выдели текст вручную"; }
     try { navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
@@ -874,8 +975,8 @@ document.addEventListener("change", function (e) {
   else if (el.id === "gym") state.gym = el.checked;
   else if (el.getAttribute("data-z")) { state.z[el.getAttribute("data-z")] = el.value; state.zSrs = false; $("zfrom").hidden = true; }
   else if (el.getAttribute("data-mod")) state.over[el.getAttribute("data-mod")] = el.value;
-  else if (el.name === "ph") { state.tab = el.value; state.tabPicked = el.value !== (state.lastDef || ""); state.weekPicked = false; save(); render(); return; }
-  else if (el.name === "wkn") { state.week = +el.value; state.weekPicked = true; save(); render(); return; }
+  else if (el.name === "weekPreview") { previewOffset = Number(el.value); render(); return; }
+  else if (el.name === "ph") { previewOffset = 0; state.tab = el.value; state.tabPicked = el.value !== (state.lastDef || ""); state.weekPicked = false; save(); render(); return; }
   else return;
   touch();
 });
@@ -883,7 +984,9 @@ document.addEventListener("input", function (e) { if (e.target && e.target.id ==
 $("clear").onclick = function () { state = blank(); fill(); save(); render(); };
 importSrs(); buildInputs(); fill(); render();
 /* Вернулся с пересдачи в эту же вкладку: подхватываем новый замер */
-function recheck() { if (importSrs()) { fill(); render(); } }
+function recheck() { var changed = importSrs(); if (changed) fill(); if (changed || renderedDay !== isoD(new Date())) render(); }
+setInterval(recheckDay, 30000);
+function recheckDay() { if (!document.hidden && renderedDay !== isoD(new Date())) render(); }
 window.addEventListener("hashchange", recheck);
 window.addEventListener("focus", recheck);
 document.addEventListener("visibilitychange", function () { if (!document.hidden) recheck(); });
