@@ -2,6 +2,10 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 /* шапка: логотип и профиль */
 .essbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px}.esslogo{display:block;line-height:0}.esslogo img{height:18px;width:auto}.essme{width:40px;height:40px;border-radius:50%;border:1.5px solid #17302A;display:grid;place-items:center;color:#17302A;text-decoration:none;flex:none}.essme:hover{background:#D2EDE0}.esslogo:focus-visible,.essme:focus-visible{outline:2px solid #17302A;outline-offset:3px;border-radius:999px}
+.wrep { margin-top: 20px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; background: var(--surface, #fff); }
+.wrep > summary { cursor: pointer; font: 700 15px/1.4 var(--f-display); padding: 4px 0; }
+.wrep textarea { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font: inherit; font-size: 15px; line-height: 1.4; resize: vertical; background: #fff; color: inherit; }
+.wrep .actions { margin-top: 12px; }
 </style><link rel="icon" href="../logo/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../logo/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="eat sleep surf">
@@ -712,7 +716,7 @@ function videoHtml(v, used) {
   if (v && v.type === "link" && v.url) return '<a class="vlink" href="' + esc(v.url) + '" target="_blank" rel="noopener">Смотреть видео</a>';
   return '<div class="vph" aria-label="Видео появится позже"><span>▶</span>Видео скоро</div>';
 }
-var previewOffset = 0;
+var previewOffset = 0, weekNote = "", weekOpen = false;
 function workoutHtml(phase, st, ps, ao, segment, currentPhase) {
   var go = phase === "Glass Off", today = dayStart(new Date());
   var log = state.workouts || [], last = log[log.length - 1];
@@ -948,6 +952,20 @@ function render() {
   }
   var txt = "SRS " + (srsNow === null ? "–" : srsNow.toFixed(1)) + (lay ? ". Трип " + fmt(trip) + ". " + segs.map(function (s) { return s[0] + " " + nw(s[1]) + " нед. с " + fmt(s[2]); }).join(", ") : "") + ". Ступени: " + MODS.map(function (m) { return m.name + " " + (st.eff[m.key] || "–"); }).join(", ") + ".";
   h += '<div class="actions"><button class="btn main" id="copy" type="button">Скопировать план</button><a class="btn" href="../cabinet/#save">Сохранить ключ</a><span class="tip" id="tip"></span></div>';
+  /* Отчёт недели: по желанию, собирается из журнала, ничего не отправляется само */
+  var since = isoD(addDays(today, -6)), recent = (state.workouts || []).filter(function (w) { return w.date >= since; });
+  var weekTxt = function () {
+    var L = ["Отчёт недели · Eat-Sleep-Surf · " + fmt(today)];
+    L.push("Фаза: " + phaseNow + (trip ? ". Вылет " + fmt(trip) + (left > 0 ? ", через " + left + " дн." : "") : ""));
+    L.push("Тренировок за 7 дней: " + recent.length + (recent.length ? " (" + recent.map(function (w) { return fmt(parseD(w.date)) + " " + w.session; }).join(", ") + ")" : ""));
+    L.push("Всего отмечено: " + (state.workouts || []).length);
+    L.push("SRS " + (srsNow === null ? "–" : srsNow.toFixed(1).replace(".", ",")) + ". Ступени: " + MODS.map(function (m) { return m.name + " " + (st.eff[m.key] || "–"); }).join(", "));
+    if (state.red) L.push("Красный флаг в SRS");
+    if (state.ext) L.push("Флаг разгибания");
+    if (weekNote.trim()) L.push("", weekNote.trim());
+    return L.join("\n");
+  };
+  h += '<details class="wrep" id="wrep"' + (weekOpen ? ' open' : '') + '><summary>Отчёт недели · по желанию</summary><p class="meta">Если хочешь, отправь Алексу короткий отчёт. Тренировки и ступени подставятся сами, допиши пару слов. Текст никуда не уходит без тебя: кнопка скопирует его и откроет Telegram.</p><p class="meta"><b>За 7 дней отмечено: ' + recent.length + '</b></p><label class="meta" for="weekNote">Как прошла неделя? Что было трудно, как самочувствие?</label><textarea id="weekNote" rows="3">' + esc(weekNote) + '</textarea><div class="actions"><button class="btn main" id="wrSend" type="button">Скопировать и открыть Telegram</button><button class="btn" id="wrCopy" type="button">Только скопировать</button><span class="tip" id="wrTip" aria-live="polite"></span></div></details>';
   if (state.cycles && state.cycles.length) {
     h += '<details><summary>История прошлых трипов</summary>';
     state.cycles.slice().reverse().forEach(function (cycle) {
@@ -980,6 +998,16 @@ function render() {
     state.workouts.pop(); touch();
     $("workout").scrollIntoView({ block: "start" });
   };
+  function wrCopy(open) {
+    var text = weekTxt(), tip = $("wrTip");
+    function ok() { tip.textContent = open ? "Скопировано. В Telegram вставь текст в чат с Алексом." : "Скопировано"; }
+    function bad() { tip.textContent = "Не вышло скопировать, выдели текст вручную"; }
+    try { navigator.clipboard.writeText(text).then(ok, bad); } catch (e) { bad(); }
+    if (open) window.open("https://t.me/alexeyt3", "_blank", "noopener");
+  }
+  $("wrSend").onclick = function () { wrCopy(true); };
+  $("wrCopy").onclick = function () { wrCopy(false); };
+  $("wrep").addEventListener("toggle", function () { weekOpen = this.open; });
   $("copy").onclick = function () {
     function done(ok) { $("tip").textContent = ok ? "Скопировано" : "Не вышло, выдели текст вручную"; }
     try { navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
@@ -1003,7 +1031,7 @@ document.addEventListener("change", function (e) {
   else return;
   touch();
 });
-document.addEventListener("input", function (e) { if (e.target && e.target.id === "srs0") { state.srs0 = e.target.value; touch(); } });
+document.addEventListener("input", function (e) { if (e.target && e.target.id === "weekNote") { weekNote = e.target.value; return; } if (e.target && e.target.id === "srs0") { state.srs0 = e.target.value; touch(); } });
 $("clear").onclick = function () { state = blank(); fill(); save(); render(); };
 importSrs(); buildInputs(); fill(); render();
 /* Вернулся с пересдачи в эту же вкладку: подхватываем новый замер */
@@ -1017,4 +1045,5 @@ window.__tripPure = { layout: layout, bsPlan: bsPlan, psPlan: psPlan, startSteps
 })();
 </script>
 
+<script src="../inapp.js"></script>
 </body></html>
