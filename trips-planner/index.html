@@ -673,6 +673,8 @@ var exerciseClips = {
 function exerciseVideo(exercise, step, variant) {
   var clips = exerciseClips[exercise.id] || {};
   var stem = clips[(step || "").toLowerCase()];
+  /* Нет видео своей ступени: показываем видео ближайшей нижней ступени, разницу объясняет текст (решение 6 декабря) */
+  for (var k = ORDER.indexOf(step) - 1; !stem && k >= 0; k--) stem = clips[ORDER[k].toLowerCase()];
   var html = "";
   if (variant) {
     html = clipPlayer(clips["v" + variant.key]);
