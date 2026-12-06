@@ -80,6 +80,18 @@ footer { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 14px;
 
 /* шапка: логотип и профиль */
 .essbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px}.esslogo{display:block;line-height:0}.esslogo img{height:18px;width:auto}.essme{width:40px;height:40px;border-radius:50%;border:1.5px solid #17302A;display:grid;place-items:center;color:#17302A;text-decoration:none;flex:none}.essme:hover{background:#D2EDE0}.esslogo:focus-visible,.essme:focus-visible{outline:2px solid #17302A;outline-offset:3px;border-radius:999px}
+.fb { display: grid; gap: 6px; margin-top: 12px; }
+.fbq { margin: 12px 0 0; font: 700 15px/1.35 var(--f-display); display: block; }
+textarea.fbt { word-break: normal; font-size: 15px; min-height: 84px; margin-top: 4px; }
+.rate { display: flex; gap: 8px; margin-top: 6px; }
+.rate button { appearance: none; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--ink); background: transparent; cursor: pointer; font: 800 16px/1 var(--f-display); }
+.rate button[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.rate-hint { margin: 2px 0 0; }
+.chk { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 14.5px; line-height: 1.4; }
+.chk input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ink); }
+.inst { margin-top: 6px; font-size: 14px; color: var(--muted); }
+.inst p { margin: 0; } .inst-ok { color: var(--ink); font-weight: 600; }
+.inst-btn { appearance: none; border: 1.5px solid var(--ink); background: transparent; cursor: pointer; font: 700 14px/1 var(--f-display); padding: 11px 16px; border-radius: 999px; color: var(--ink); }
 </style>
 <link rel="icon" href="../logo/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../logo/apple-touch-icon.png">
@@ -94,6 +106,10 @@ footer { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 14px;
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Твои замеры SRS, план и журнал тренировок. Хранится только на твоём устройстве.">
+<link rel="manifest" href="/surf-ready-score/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
 <div class="wrap">
@@ -127,6 +143,30 @@ footer { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 14px;
     <div id="preview" aria-live="polite"></div>
   </section>
 
+  <section class="sec" id="feedback">
+    <h2>Отзыв о бете</h2>
+    <p class="card">Ответь на что хочешь, всё необязательно. Текст никуда не отправляется сам: кнопка скопирует его и откроет Telegram Алекса, останется вставить.</p>
+    <div class="fb">
+      <p class="fbq" id="fbRateL">Насколько понятно, что делать каждый день?</p>
+      <div class="rate" role="radiogroup" aria-labelledby="fbRateL">
+        <button type="button" role="radio" aria-checked="false" data-v="1">1</button><button type="button" role="radio" aria-checked="false" data-v="2">2</button><button type="button" role="radio" aria-checked="false" data-v="3">3</button><button type="button" role="radio" aria-checked="false" data-v="4">4</button><button type="button" role="radio" aria-checked="false" data-v="5">5</button>
+      </div>
+      <p class="small muted rate-hint">1 — совсем непонятно, 5 — всё ясно</p>
+      <label class="fbq" for="fbGood">Что было полезно или понравилось?</label>
+      <textarea id="fbGood" class="fbt"></textarea>
+      <label class="fbq" for="fbBad">Что мешало, было непонятно или не работало?</label>
+      <textarea id="fbBad" class="fbt"></textarea>
+      <label class="fbq" for="fbBody">Как тело реагировало на тренировки? Если что-то болело или беспокоило, напиши где и когда.</label>
+      <textarea id="fbBody" class="fbt"></textarea>
+      <label class="chk"><input type="checkbox" id="fbAttach" checked> Приложить сводку: SRS, зоны, флаги, дата вылета, число тренировок</label>
+    </div>
+    <div class="actions">
+      <button class="btn main" id="fbSend" type="button">Скопировать и открыть Telegram</button>
+      <button class="btn" id="fbCopy" type="button">Только скопировать</button>
+      <span class="tip" id="fbTip" aria-live="polite"></span>
+    </div>
+  </section>
+
   <section class="sec" id="wipe">
     <h2>Удалить данные</h2>
     <p class="card">Сотрёт с этого устройства замеры SRS, план, журнал тренировок и историю трипов. На других устройствах и в сохранённом ключе данные останутся. Если хочешь вернуться позже, сначала сохрани ключ.</p>
@@ -138,7 +178,7 @@ footer { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 14px;
     <h2>Чтобы данные не терялись</h2>
     <ol class="steps">
       <li>Открывай страницы проекта всегда в одном браузере, лучше в Safari. У Telegram и Instagram встроенный браузер со своей памятью.</li>
-      <li>Иконка сайта на экране «Домой» на iPhone тоже хранит данные отдельно от Safari. Выбери что-то одно.</li>
+      <li>Иконка сайта на экране «Домой» на iPhone хранит данные отдельно от Safari. Выбери что-то одно, лучше иконку. Если данные уже есть в Safari, перенеси их ключом.<div data-install class="inst"></div></li>
       <li>Сохраняй ключ после каждой пересдачи SRS и перед вылетом.</li>
     </ol>
   </section>
@@ -353,9 +393,51 @@ $("wipeAsk").onclick = function () {
   };
 };
 
+/* ---------- отзыв о бете ---------- */
+var fbRate = 0;
+Array.prototype.forEach.call(document.querySelectorAll(".rate button"), function (b) {
+  b.onclick = function () {
+    fbRate = fbRate === +b.dataset.v ? 0 : +b.dataset.v;
+    Array.prototype.forEach.call(document.querySelectorAll(".rate button"), function (x) { x.setAttribute("aria-checked", String(+x.dataset.v === fbRate)); });
+  };
+});
+function feedbackText() {
+  var L = ["Отзыв о бете Eat-Sleep-Surf · " + new Date().toLocaleDateString("ru-RU")];
+  var good = $("fbGood").value.trim(), bad = $("fbBad").value.trim(), body = $("fbBody").value.trim();
+  if (fbRate) L.push("", "Понятно, что делать: " + fbRate + " из 5");
+  if (good) L.push("", "Полезно:", good);
+  if (bad) L.push("", "Мешало:", bad);
+  if (body) L.push("", "Тело:", body);
+  if ($("fbAttach").checked) {
+    var d = describe(collect()), t = d.trip;
+    L.push("", "Сводка:");
+    if (d.keys === 0) L.push("на устройстве пока нет данных");
+    else {
+      L.push("SRS " + (d.srs === null ? "–" : n1(d.srs)) + " / 10" + (d.zAt ? " (" + fmtTs(d.zAt) + ")" : ""));
+      L.push(ZONES.map(function (q) { var v = d.z[q[0]]; return q[1] + " " + (v === null ? "–" : n1(v)); }).join(", "));
+      if (t.red) L.push("Красный флаг в SRS");
+      if (t.ext) L.push("Флаг разгибания");
+      L.push("Вылет: " + (t.trip ? fmt(parseD(t.trip)) : "не указан"));
+      L.push("Отмечено тренировок: " + d.workouts.length + ", трипов в истории: " + d.cycles.length);
+    }
+  }
+  return L.join("\n");
+}
+function fbEmpty() { return !fbRate && !$("fbGood").value.trim() && !$("fbBad").value.trim() && !$("fbBody").value.trim(); }
+$("fbCopy").onclick = function () {
+  if (fbEmpty()) { $("fbTip").textContent = "Напиши хотя бы пару слов или поставь оценку."; return; }
+  copyText(feedbackText(), $("fbTip"), "Скопировано. Вставь в сообщение Алексу.");
+};
+$("fbSend").onclick = function () {
+  if (fbEmpty()) { $("fbTip").textContent = "Напиши хотя бы пару слов или поставь оценку."; return; }
+  copyText(feedbackText(), $("fbTip"), "Скопировано. В Telegram вставь текст в чат с Алексом.");
+  window.open("https://t.me/alexeyt3", "_blank", "noopener");
+};
+
 renderBrowser();
 renderSummary();
 })();
 </script>
+<script src="../install.js"></script>
 </body>
 </html>

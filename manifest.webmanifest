@@ -1,0 +1,16 @@
+{
+  "name": "eat sleep surf",
+  "short_name": "eat sleep surf",
+  "description": "Тренировки на суше для серферов: Surf-Ready Score, план под трип и журнал тренировок.",
+  "lang": "ru",
+  "start_url": "/surf-ready-score/home/",
+  "scope": "/surf-ready-score/",
+  "display": "standalone",
+  "background_color": "#FBF9F0",
+  "theme_color": "#FBF9F0",
+  "icons": [
+    { "src": "/surf-ready-score/logo/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/surf-ready-score/logo/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/surf-ready-score/logo/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
