@@ -189,7 +189,7 @@ a.mark { color: inherit; text-decoration: none; } a.mark:focus-visible { outline
     <div class="eyebrow">Trips resident · планирование</div>
     <h1>Планировщик трипа</h1>
     <p class="lede">Дата вылета и результат Surf-Ready Score дают календарь фаз до трипа и готовую неделю: 3 тренировки по ~50 минут, 7 упражнений в каждой. Данные остаются на твоём устройстве.</p>
-    <a class="howlink" href="#how">Как это работает: 5 шагов ↓</a> <a class="howlink" href="#kit" style="margin-left:14px">Инвентарь ↓</a>
+    <a class="howlink" href="#how">Как это работает: 5 шагов ↓</a> <a class="howlink" href="#kit" style="margin-left:14px">Инвентарь ↓</a> <a class="howlink" href="../cabinet/" style="margin-left:14px">Мой кабинет →</a>
     <div class="example" id="exbox" hidden><span>Сейчас заполнен пример. Подставь свои данные или</span><button class="btn" id="clear" type="button">Очистить</button></div>
   </header>
   <p class="err" id="errbox" hidden></p>
@@ -926,7 +926,7 @@ function render() {
     h += '<div class="box2"><div class="card' + (t === "Glass Off" ? " warn" : "") + '"><h3>Свои тренировки в ' + t + '</h3>' + (t === "Glass Off" ? '<p><b>Glass Off: время отдать телу то, что ты накопил за подготовку.</b></p><p>Свои тренировки на эти дни лучше отменить, особенно силовые с отягощениями: они забирают ту самую свежесть, ради которой нужен тейпер. Хочется движения? Лёгкое кардио на среднем пульсе, во 2–3 пульсовой зоне, и всё.</p><p>Главное сейчас: сон, еда и отдых перед трипом. Режим Glass Off выстроен по научной практике периодизации, доверься ему.</p>' : '<p>Не ставь свои тренировки на те же группы мышц накануне сессии программы.</p><p>' + (t === "Peak Set" ? "В Peak Set без своей взрывной работы и плиометрики: она уже есть в программе." : "Свои силовые можно в дни без программы или после сессии.") + '</p>') + '</div></div>';
   }
   var txt = "SRS " + (srsNow === null ? "–" : srsNow.toFixed(1)) + (lay ? ". Трип " + fmt(trip) + ". " + segs.map(function (s) { return s[0] + " " + nw(s[1]) + " нед. с " + fmt(s[2]); }).join(", ") : "") + ". Ступени: " + MODS.map(function (m) { return m.name + " " + (st.eff[m.key] || "–"); }).join(", ") + ".";
-  h += '<div class="actions"><button class="btn main" id="copy" type="button">Скопировать план</button><span class="tip" id="tip"></span></div>';
+  h += '<div class="actions"><button class="btn main" id="copy" type="button">Скопировать план</button><a class="btn" href="../cabinet/#save">Сохранить ключ</a><span class="tip" id="tip"></span></div>';
   if (state.cycles && state.cycles.length) {
     h += '<details><summary>История прошлых трипов</summary>';
     state.cycles.slice().reverse().forEach(function (cycle) {
