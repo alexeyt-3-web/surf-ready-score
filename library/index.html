@@ -41,11 +41,14 @@ footer { margin-top:48px; border-top:1px solid var(--line); padding-top:14px; fo
 @media (max-width:440px) { .lv li { grid-template-columns:46px 1fr; gap:10px; } }
 a.mark { color: inherit; text-decoration: none; } a.mark:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; border-radius: 4px; }
 .lv p { white-space: pre-line; }
+
+/* шапка: логотип и профиль */
+.essbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px}.esslogo{display:block;line-height:0}.esslogo img{height:18px;width:auto}.essme{width:40px;height:40px;border-radius:50%;border:1.5px solid #17302A;display:grid;place-items:center;color:#17302A;text-decoration:none;flex:none}.essme:hover{background:#D2EDE0}.esslogo:focus-visible,.essme:focus-visible{outline:2px solid #17302A;outline-offset:3px;border-radius:999px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<a class="mark" href="../" aria-label="На главную">ESS</a>
+<div class="essbar"><a class="esslogo" href="../home/" aria-label="eat sleep surf, на главную"><img src="../logo/logo-line.svg" alt="eat sleep surf"></a><a class="essme" href="../cabinet/" aria-label="Мой кабинет" title="Мой кабинет"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.8 7.2-4.8s5.9 1.6 7.2 4.8"/></svg></a></div>
 <div class="eyebrow">Trips resident · Модули 1-4</div>
 <h1>Библиотека упражнений</h1>
 <p class="lede">Все модули: дозировка, темп и критерий перехода по каждой ступени, от R2 до P2. Свою ступень ты узнаёшь в планировщике трипа. Видео появятся рядом с упражнениями.</p>

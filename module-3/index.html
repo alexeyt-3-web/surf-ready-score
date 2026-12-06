@@ -25,6 +25,10 @@ a{color:inherit}
 .tag{display:inline-block;background:#D2EDE0;color:#17302A;border-radius:999px;padding:4px 10px;font-family:"Manrope",system-ui,sans-serif;font-weight:700;font-size:12px}
 .sec{padding-top:64px}
 @media(max-width:700px){.arr{flex:0 0 100%!important;text-align:center;transform:none}.arr::before{content:"↓"}.arr{font-size:0!important}.arr::before{font-size:28px}}
+
+/* шапка: логотип и профиль */
+.essbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px}.esslogo{display:block;line-height:0}.esslogo img{height:18px;width:auto}.essme{width:40px;height:40px;border-radius:50%;border:1.5px solid #17302A;display:grid;place-items:center;color:#17302A;text-decoration:none;flex:none}.essme:hover{background:#D2EDE0}.esslogo:focus-visible,.essme:focus-visible{outline:2px solid #17302A;outline-offset:3px;border-radius:999px}
+@media (max-width:640px){.nav{order:3;flex-basis:100%;margin-left:0!important}.essme{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -34,11 +38,12 @@ a{color:inherit}
 
 <!-- шапка -->
 <div class="wrap" style="padding-top:20px;padding-bottom:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
-<a href="../" style="display:flex;align-items:center;gap:8px;font-family:'Manrope',system-ui,sans-serif;font-weight:800;font-size:17px;letter-spacing:-.01em;text-decoration:none"><span style="width:12px;height:12px;border-radius:50%;background:#FFA51F;display:inline-block"></span>Eat-Sleep-Surf</a>
-<div class="nav" style="display:flex;flex-wrap:wrap;gap:24px;font-family:'Manrope',system-ui,sans-serif;font-weight:600;font-size:14px">
+<a class="esslogo" href="../home/" aria-label="eat sleep surf, на главную"><img src="../logo/logo-line.svg" alt="eat sleep surf"></a>
+<div class="nav" style="margin-left:auto;display:flex;flex-wrap:wrap;gap:24px;font-family:'Manrope',system-ui,sans-serif;font-weight:600;font-size:14px">
 <a href="#why">Зачем</a><a href="#branch">Лонг и шорт</a><a href="#families">Семейства</a><a href="#steps">Ступени</a><a href="#science">Наука</a>
 <a href="#buy">Купить</a>
 </div>
+<a class="essme" href="../cabinet/" aria-label="Мой кабинет" title="Мой кабинет"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.8 7.2-4.8s5.9 1.6 7.2 4.8"/></svg></a>
 </div>
 
 <!-- hero -->

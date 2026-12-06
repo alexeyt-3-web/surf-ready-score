@@ -77,11 +77,14 @@ textarea { width: 100%; min-height: 96px; margin-top: 10px; padding: 10px 12px; 
 .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 footer { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 14px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 @media (max-width: 440px) { .zrow { grid-template-columns: 92px 1fr 36px; gap: 10px; } .btn { width: 100%; justify-content: center; } }
+
+/* шапка: логотип и профиль */
+.essbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px}.esslogo{display:block;line-height:0}.esslogo img{height:18px;width:auto}.essme{width:40px;height:40px;border-radius:50%;border:1.5px solid #17302A;display:grid;place-items:center;color:#17302A;text-decoration:none;flex:none}.essme:hover{background:#D2EDE0}.esslogo:focus-visible,.essme:focus-visible{outline:2px solid #17302A;outline-offset:3px;border-radius:999px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <a class="mark" href="../" aria-label="На главную Eat-Sleep-Surf">ESS</a>
+  <div class="essbar"><a class="esslogo" href="../home/" aria-label="eat sleep surf, на главную"><img src="../logo/logo-line.svg" alt="eat sleep surf"></a><a class="essme" href="../cabinet/" aria-label="Мой кабинет" title="Мой кабинет" aria-current="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.8 7.2-4.8s5.9 1.6 7.2 4.8"/></svg></a></div>
   <div class="eyebrow">Eat-Sleep-Surf · Trips resident</div>
   <h1>Мой кабинет</h1>
   <p class="lede">Твои замеры SRS, план и журнал тренировок. Всё хранится только на этом телефоне, в этом браузере. Мы ничего не собираем и не видим. Чтобы не потерять прогресс, сохрани ключ.</p>
