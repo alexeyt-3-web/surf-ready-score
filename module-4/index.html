@@ -152,7 +152,7 @@ a{color:inherit}
 <ul style="margin:0;padding:0 0 0 18px;font-size:15.5px;line-height:1.7">
 <li>4 семейства, дозировка и темп по каждой ступени</li><li>Иерархия нестабильности: земля, подушка, полотенце, валик</li><li>Связки со скринингом Модуля 0</li><li>Упражнения в библиотеке, видео добавятся рядом</li>
 </ul>
-<a class="btn" href="#buy" style="margin-top:auto;background:#FFA51F;color:#17302A;min-height:0;padding:14px 22px;font-size:15px">Взять Модуль 4</a>
+<a class="btn buy-now" href="https://t.me/alexeyt3" target="_blank" rel="noopener" style="margin-top:auto;background:#FFA51F;color:#17302A;min-height:0;padding:14px 22px;font-size:15px">Взять Модуль 4</a>
 <div class="sm" style="font-size:13px">Оплата подключится позже.</div>
 </div>
 
@@ -182,5 +182,25 @@ a{color:inherit}
 
 </div>
 
+
+<dialog id="soon" aria-labelledby="soonT" style="margin:auto;box-sizing:border-box;max-width:420px;width:calc(100% - 32px);border:0;border-radius:18px;padding:28px 24px 22px;background:#FBF9F0;color:#17302A;box-shadow:0 20px 60px rgba(23,48,42,.25)">
+<h3 id="soonT" style="margin:0;font-family:'Manrope',system-ui,sans-serif;font-weight:800;font-size:24px;letter-spacing:-.02em">Покупка пока недоступна</h3>
+<p style="margin:12px 0 0;font-size:16px;line-height:1.5;color:#566B63">Сейчас идёт бета-тестирование: программу можно пройти бесплатно в группе беты. Напиши Алексу, и он добавит тебя.</p>
+<div style="margin-top:22px;display:flex;flex-wrap:wrap;gap:10px">
+<a class="btn" href="https://t.me/alexeyt3" target="_blank" rel="noopener" style="background:#FFA51F;color:#17302A;min-height:48px;padding:0 22px;font-size:15px">Группа бета-тестирования</a>
+<button type="button" id="soonClose" style="min-height:48px;padding:0 20px;border-radius:999px;border:1.5px solid #17302A;background:transparent;font:700 15px/1 'Manrope',system-ui,sans-serif;color:#17302A;cursor:pointer">Закрыть</button>
+</div>
+</dialog>
+<style>#soon::backdrop{background:rgba(23,48,42,.45)}</style>
+<script>
+{
+  const d = document.getElementById("soon");
+  document.querySelectorAll("a.buy-now").forEach((a) => a.addEventListener("click", (e) => {
+    if (d && typeof d.showModal === "function") { e.preventDefault(); d.showModal(); }
+  }));
+  document.getElementById("soonClose").addEventListener("click", () => d.close());
+  d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+}
+</script>
 </body>
 </html>

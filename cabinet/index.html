@@ -127,6 +127,13 @@ footer { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 14px;
     <div id="preview" aria-live="polite"></div>
   </section>
 
+  <section class="sec" id="wipe">
+    <h2>Удалить данные</h2>
+    <p class="card">Сотрёт с этого устройства замеры SRS, план, журнал тренировок и историю трипов. На других устройствах и в сохранённом ключе данные останутся. Если хочешь вернуться позже, сначала сохрани ключ.</p>
+    <div class="actions"><button class="btn" id="wipeAsk" type="button">Удалить мои данные с устройства</button></div>
+    <div id="wipeBox" aria-live="polite"></div>
+  </section>
+
   <section class="sec">
     <h2>Чтобы данные не терялись</h2>
     <ol class="steps">
@@ -142,7 +149,7 @@ footer { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 14px;
     <a class="btn" href="../library/">Библиотека упражнений</a>
   </div>
 
-  <footer>Eat-Sleep-Surf · Мой кабинет, версия 0.1 (бета). Данные не уходят с устройства: ключ создаётся и читается прямо в браузере. Это самопроверка и ориентир, а не диагностика.</footer>
+  <footer>Eat-Sleep-Surf · Мой кабинет, версия 0.1 (бета). Данные не уходят с устройства: ключ создаётся и читается прямо в браузере. Это самопроверка и ориентир, а не диагностика. <a href="../privacy/">Данные и приватность</a> · <a href="https://t.me/alexeyt3" target="_blank" rel="noopener">Написать Алексу в Telegram</a></footer>
 </div>
 
 <script>
@@ -331,6 +338,19 @@ $("check").onclick = function () { fromText($("code").value).then(showPreview, f
 $("file").onchange = function (e) {
   var f = e.target.files && e.target.files[0]; if (!f) return;
   f.text().then(fromText).then(showPreview, fail); e.target.value = "";
+};
+
+/* ---------- удалить данные ---------- */
+$("wipeAsk").onclick = function () {
+  var box = $("wipeBox");
+  box.innerHTML = '<div class="card warn"><h3>Точно удалить?</h3><p>Это нельзя отменить. Восстановить данные можно только из сохранённого ключа.</p><div class="actions"><button class="btn" id="wipeYes" type="button">Да, удалить</button><button class="btn" id="wipeNo" type="button">Отмена</button></div></div>';
+  $("wipeNo").onclick = function () { box.innerHTML = ""; };
+  $("wipeYes").onclick = function () {
+    try { var ks = []; for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (k && k.indexOf(KEYS_PREFIX) === 0) ks.push(k); } ks.forEach(function (k) { LS.removeItem(k); }); }
+    catch (e) { box.innerHTML = '<div class="card warn"><h3>Не получилось удалить</h3><p>Браузер не дал изменить данные.</p></div>'; return; }
+    box.innerHTML = '<div class="card ok"><h3>Данные удалены</h3><p>На этом устройстве больше ничего не хранится.</p></div>';
+    renderSummary();
+  };
 };
 
 renderBrowser();
