@@ -19,6 +19,7 @@
     { t: "Библиотека упражнений", u: "library/" },
     { group: "Ты" },
     { t: "Мой кабинет", d: "результаты, ключ, отзыв", u: "cabinet/" },
+    { t: "Сохранить ключ", d: "перенос данных на другое устройство", u: "cabinet/#save" },
     { t: "Данные и приватность", u: "privacy/" },
     { t: "Написать Алексу", d: "Telegram", ext: TG }
   ];
@@ -49,14 +50,17 @@
   ITEMS.forEach(function (it) {
     if (it.group) { h += '<div class="ng">' + it.group + "</div>"; return; }
     var href = it.ext || base + it.u;
-    var cur = !it.ext && new URL(href).pathname === here;
+    var cur = !it.ext && !/#/.test(it.u) && new URL(href).pathname === here;
     h += '<a href="' + href + '"' + (it.ext ? ' target="_blank" rel="noopener"' : "") + (cur ? ' aria-current="page"' : "") + ">" + it.t + (it.d ? "<small>" + it.d + "</small>" : "") + "</a>";
   });
   dlg.innerHTML = h + "</nav>";
   document.body.appendChild(dlg);
   function close() { dlg.close(); }
   dlg.querySelector(".nx").onclick = close;
-  dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
+  dlg.addEventListener("click", function (e) {
+    if (e.target === dlg) close();
+    else if (e.target.closest && e.target.closest("nav a")) close();  /* ссылка на эту же страницу (#save) не перезагружает её */
+  });
 
   var ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/></svg>';
   Array.prototype.forEach.call(me, function (a) {
