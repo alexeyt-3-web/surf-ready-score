@@ -364,10 +364,18 @@ function showPreview(obj) {
 }
 function apply() {
   if (!pending || !LS) return;
+  /* Сначала запоминаем текущие данные: если запись сорвётся, возвращаем их как было */
+  var backup = collect();
   try {
-    collectKeys().forEach(function (k) { LS.removeItem(k); });
     Object.keys(pending.data).forEach(function (k) { LS.setItem(k, pending.data[k]); });
-  } catch (e) { $("preview").innerHTML = '<div class="card warn"><h3>Не получилось записать</h3><p>Браузер не дал сохранить данные. Проверь, что это не приватное окно.</p></div>'; return; }
+    Object.keys(backup).forEach(function (k) { if (!(k in pending.data)) LS.removeItem(k); });
+  } catch (e) {
+    try {
+      Object.keys(pending.data).forEach(function (k) { if (!(k in backup)) LS.removeItem(k); });
+      Object.keys(backup).forEach(function (k) { LS.setItem(k, backup[k]); });
+    } catch (e2) {}
+    $("preview").innerHTML = '<div class="card warn"><h3>Не получилось записать</h3><p>Браузер не дал сохранить данные. Проверь, что это не приватное окно. Прежние данные на устройстве оставлены как были.</p></div>'; return;
+  }
   pending = null; $("code").value = "";
   $("preview").innerHTML = '<div class="card ok"><h3>Готово</h3><p>Данные восстановлены. Открой план: всё на месте.</p><div class="actions"><a class="btn main" href="../trips-planner/">Открыть план</a></div></div>';
   renderSummary();

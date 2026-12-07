@@ -802,7 +802,7 @@ function workoutHtml(phase, st, ps, ao, segment, currentPhase) {
     var monday = isoD(addDays(today, -((today.getDay() + 6) % 7)));
     var count = log.filter(function (entry) { return entry.date >= monday && entry.date <= isoD(today); }).length;
     h += '<p class="meta">На этой неделе: ' + Math.min(count, 3) + ' из 3' + (count > 3 ? ' + ' + (count - 3) + ' дополнительн' + (count - 3 === 1 ? 'ая' : 'ых') : '') + '.</p>';
-    if (last && nextIndex === 0) h += '<p class="meta">Неделя пройдена. Так держать! Последняя тренировка: ' + fmt(parseD(last.date)) + ', сессия ' + last.session + ' · ' + undo + '</p>';
+    if (last && nextIndex === 0) h += '<p class="meta">Все три сессии пройдены. Так держать! Последняя тренировка: ' + fmt(parseD(last.date)) + ', сессия ' + last.session + ' · ' + undo + '</p>';
   }
   return h + '</section>';
 }
