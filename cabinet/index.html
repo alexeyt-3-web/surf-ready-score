@@ -89,8 +89,9 @@ textarea.fbt { word-break: normal; font-size: 15px; min-height: 84px; margin-top
 .rate-hint { margin: 2px 0 0; }
 .chk { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 14.5px; line-height: 1.4; }
 .chk input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ink); }
-.inst { margin-top: 6px; font-size: 14px; color: var(--muted); }
-.inst p { margin: 0; } .inst-ok { color: var(--ink); font-weight: 600; }
+.inst-card { margin-top: 16px; }
+.inst { margin-top: 6px; font-size: 16px; line-height: 1.5; color: var(--ink); }
+.inst p { margin: 0; } .inst p + p { margin-top: 8px; } .inst-ok { color: var(--ink); font-weight: 600; }
 .inst-btn { appearance: none; border: 1.5px solid var(--ink); background: transparent; cursor: pointer; font: 700 14px/1 var(--f-display); padding: 11px 16px; border-radius: 999px; color: var(--ink); }
 </style>
 <link rel="icon" href="../logo/favicon-32.png" sizes="32x32">
@@ -178,9 +179,10 @@ textarea.fbt { word-break: normal; font-size: 15px; min-height: 84px; margin-top
     <h2>Чтобы данные не терялись</h2>
     <ol class="steps">
       <li>Открывай страницы проекта всегда в одном браузере, лучше в Safari. У Telegram и Instagram встроенный браузер со своей памятью.</li>
-      <li>Иконка сайта на экране «Домой» на iPhone хранит данные отдельно от Safari. Выбери что-то одно, лучше иконку. Если данные уже есть в Safari, перенеси их ключом.<div data-install class="inst"></div></li>
+      <li>Иконка сайта на экране «Домой» на iPhone хранит данные отдельно от Safari. Выбери что-то одно, лучше иконку. Если данные уже есть в Safari, перенеси их ключом.</li>
       <li>Сохраняй ключ после каждой пересдачи SRS и перед вылетом.</li>
     </ol>
+    <div class="card inst-card"><h3>Как поставить иконку на экран «Домой»</h3><div data-install class="inst"></div></div>
   </section>
 
   <div class="links">

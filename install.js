@@ -23,7 +23,7 @@
     else if (deferred) h = '<button type="button" class="inst-btn">Установить на телефон</button>';
     else if (ios) h = "<p>" + IOS + "</p>";
     else if (android) h = "<p>" + ANDROID + "</p>";
-    else h = "<p><b>iPhone:</b> " + IOS + "<br><b>Android:</b> " + ANDROID + "</p>";
+    else h = "<p><b>iPhone:</b> " + IOS + "</p><p><b>Android:</b> " + ANDROID + "</p>";
     nodes.forEach(function (n) {
       n.innerHTML = h;
       var b = n.querySelector(".inst-btn");
