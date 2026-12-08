@@ -10,6 +10,10 @@
 .trip-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: inherit; text-decoration: none; font: 700 14.5px/1 var(--f-display); }
 .trip-links a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 #away .essbar { margin-bottom: 0; }
+.ph .sub { display: block; font-size: 14px; line-height: 1.35; color: var(--ink); margin-top: 2px; }
+details.more { margin-top: 8px; }
+details.more summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--muted); }
+details.more p { margin-top: 6px; }
 </style><link rel="icon" href="../logo/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../logo/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="eat sleep surf">
@@ -224,11 +228,11 @@ a.mark { color: inherit; text-decoration: none; } a.mark:focus-visible { outline
 <div class="wrap" id="planner">
   <div class="essbar"><a class="esslogo" href="../home/" aria-label="eat sleep surf, на главную"><img src="../logo/logo-line.svg" alt="eat sleep surf"></a><a class="essme" href="../cabinet/" aria-label="Мой кабинет" title="Мой кабинет"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.8 7.2-4.8s5.9 1.6 7.2 4.8"/></svg></a></div>
   <header class="hero">
-    <div class="eyebrow">Trips resident · планирование</div>
+    <div class="eyebrow">Твой план до трипа</div>
     <h1>Планировщик трипа</h1>
     <p class="lede">Дата вылета и результат Surf-Ready Score дают календарь фаз до трипа и готовую неделю: 3 тренировки по ~50 минут, 7 упражнений в каждой. Данные остаются на твоём устройстве.</p>
     <a class="howlink" href="#how">Как это работает: 5 шагов ↓</a> <a class="howlink" href="#kit" style="margin-left:14px">Инвентарь ↓</a> <a class="howlink" href="../cabinet/" style="margin-left:14px">Мой кабинет →</a>
-    <div class="example" id="exbox" hidden><span>Сейчас заполнен пример. Подставь свои данные или</span><button class="btn" id="clear" type="button">Очистить</button></div>
+    <div class="example" id="exbox" hidden><span>Это пример. <a href="../srs/">Пройди SRS</a>, и здесь появится твой план. Или</span><button class="btn" id="clear" type="button">Очистить пример</button></div>
   </header>
   <p class="err" id="errbox" hidden></p>
 
@@ -257,7 +261,7 @@ a.mark { color: inherit; text-decoration: none; } a.mark:focus-visible { outline
 
   <section class="step">
     <div class="step-head"><span class="n">3</span><h2>Ступени по модулям</h2></div>
-    <p class="hint">Стартовая ступень берётся из SRS, не выше Base. P1 и P2 зарабатываются внутри модуля. Когда перейдёшь на следующую ступень, поменяй её здесь: изменятся только упражнения, календарь останется прежним.</p>
+    <p class="hint">Твой уровень в каждом модуле. Он выставлен по SRS. Стало легко по критерию — переключи на следующий: поменяются упражнения, даты останутся.</p>
     <div class="mods" id="mods"></div>
   </section>
 
@@ -270,7 +274,7 @@ a.mark { color: inherit; text-decoration: none; } a.mark:focus-visible { outline
 
   <section class="legend kit" id="kit"><h2>Инвентарь</h2><div class="lg"><div><b>Обязательный</b><ul><li>Коврик</li><li>Эспандеры: лёгкий, средний и тяжёлый</li><li>Крепление для эспандера: дверная петля или анкер, на уровне пола и на уровне груди</li><li>2 теннисных мяча</li><li>Длинный валик для йоги</li><li>2 подушки и 2 полотенца: опоры для баланса</li><li>Свободная стена около 2 м: упражнения с мячом в стену</li><li>Таймер, подойдёт телефон</li></ul></div><div><b>По желанию</b><ul><li>Босу: замена подушке или полотенцу</li><li>Балансборд</li><li>Слэклайн</li><li>Гимнастическая скамья: для Paddle Catch, можно заменить краем кровати или подушками</li></ul></div></div></section>
 
-  <section class="how" id="how"><h2>Как это работает</h2><ol class="hs"><li><b>Пройди Surf-Ready Score</b><span>11 тестов дома, около 30 минут: коврик, стена, мяч, таймер. Результат покажет, какие зоны слабее и с какой ступени начинать каждый модуль. Про уровень катания не спрашиваем.</span></li><li><b>Построй план</b><span>В результате SRS нажми «Построить план тренировок»: оценки перенесутся сюда сами. Добавь дату вылета, и планировщик разложит время до трипа на фазы.</span></li><li><b>Тренируйся по неделе</b><span>3 сессии в неделю, около 50 минут, 7 упражнений. Открой текущую фазу и делай сессии A, B, C. Перешёл на новую ступень в модуле — отметь её в шаге 3: упражнения обновятся, календарь останется прежним.</span></li><li><b>Пересдавай SRS на каждой смене фазы</b><span>На входе в Building Swell, Peak Set и Glass Off. Обнови оценки: если готовность просела, план сам продлит Building Swell. Это подсказка, решение за тобой.</span></li><li><b>Glass Off и трип</b><span>Последние 10 дней перед вылетом: объём вниз, свежесть вверх, свои тренировки лучше отменить. После трипа пересдай SRS и возвращайся во Flat Spell до следующего трипа.</span></li></ol></section>
+  <section class="how" id="how"><h2>Как это работает</h2><ol class="hs"><li><b>Пройди Surf-Ready Score</b><span>11 тестов дома, около 15 минут: коврик, стена, мяч, таймер. Результат покажет, какие зоны слабее и с какой ступени начинать каждый модуль. Про уровень катания не спрашиваем.</span></li><li><b>Построй план</b><span>В результате SRS нажми «Построить план тренировок»: оценки перенесутся сюда сами. Добавь дату вылета, и планировщик разложит время до трипа на фазы.</span></li><li><b>Тренируйся по неделе</b><span>3 сессии в неделю, около 50 минут, 7 упражнений. Открой текущую фазу и делай сессии A, B, C. Перешёл на новую ступень в модуле — отметь её в шаге 3: упражнения обновятся, календарь останется прежним.</span></li><li><b>Пересдавай SRS на каждой смене фазы</b><span>На входе в Building Swell, Peak Set и Glass Off. Обнови оценки: если готовность просела, план сам продлит Building Swell. Это подсказка, решение за тобой.</span></li><li><b>Glass Off и трип</b><span>Последние 10 дней перед вылетом: объём вниз, свежесть вверх, свои тренировки лучше отменить. После трипа пересдай SRS и возвращайся во Flat Spell до следующего трипа.</span></li></ol></section>
 
   <section class="legend">
     <h2>Фазы подготовки</h2>
@@ -301,7 +305,7 @@ var MODS = [
   { key: "М1", name: "М1", sub: "Общая физическая база", zone: "Кор" },
   { key: "М2", name: "М2", sub: "Гребля", zone: "Плечи" },
   { key: "М3L", name: "М3 лонгборд", sub: "Тейк-оф, обязательная база", zone: "ТБС + Сила" },
-  { key: "М3S", name: "М3 шортборд", sub: "Тейк-оф, после P1 лонгборда", zone: "только вручную" },
+  { key: "М3S", name: "М3 шортборд", sub: "Тейк-оф: откроется после уровня P1 на лонгборде", zone: "" },
   { key: "М4", name: "М4", sub: "Баланс и реактивность", zone: "Баланс" }
 ];
 var E = 1e-9;
@@ -587,6 +591,7 @@ var WMAP = weightMap(EX);
 var LIB_URL = "../library/";
 var SRS_URL = "../srs/";
 var SCORES = ["0", "0.3", "0.5", "0.7", "1", "1.3", "1.5", "1.7", "2"];
+var PHASE_SUB = { "Flat Spell": "Поддержка, пока трип далеко", "Building Swell": "Набираем форму", "Peak Set": "Пик: взрывная работа, тейк-оф, баланс", "Glass Off": "Разгрузка перед вылетом, приезжаешь свежим" };
 var COLORS = { "Flat Spell": "s-fs", "Building Swell": "s-bs", "Peak Set": "s-ps", "Glass Off": "s-go" };
 var tripDemo = new URLSearchParams(location.search).get("preview") === "trip";
 var KEY = tripDemo ? "ess-trip-demo-v1" : "ess-trip-v2";
@@ -666,7 +671,7 @@ function renderMods(st) {
   MODS.forEach(function (m) {
     var from = st.start[m.key], o = state.over[m.key] || "";
     var auto = m.key === "М3S" ? "не открыт" : (from ? "по SRS: " + from : "по SRS: –");
-    h += '<div class="mod"><div class="nm">' + esc(m.name) + '<small>' + esc(m.sub) + ' · зона: ' + esc(m.zone) + (from ? ' · <span class="from">старт ' + from + '</span>' : '') + '</small></div><select class="inp" id="m-' + m.key + '" data-mod="' + m.key + '" aria-label="Ступень ' + esc(m.name) + '"><option value="">' + auto + '</option>';
+    h += '<div class="mod"><div class="nm">' + esc(m.name) + '<small>' + esc(m.sub) + (m.zone ? ' · зона: ' + esc(m.zone) : '') + (from ? ' · <span class="from">старт ' + from + '</span>' : '') + '</small></div><select class="inp" id="m-' + m.key + '" data-mod="' + m.key + '" aria-label="Ступень ' + esc(m.name) + '"><option value="">' + auto + '</option>';
     ORDER.forEach(function (s) { h += '<option value="' + s + '"' + (o === s ? " selected" : "") + '>' + s + '</option>'; });
     if (m.key !== "М3S") h += '<option value="closed"' + (o === "closed" ? " selected" : "") + '>не открыт</option>';
     h += '</select>' + (m.key === "М3S" && !st.eff["М3S"] && ORDER.indexOf(st.eff["М3L"]) >= 3 ? '<p class="hint" style="grid-column:1/-1;margin-top:0;color:var(--sage-deep);font-weight:700">Лонгборд на ' + st.eff["М3L"] + ': открой шортборд-ветку с R1, она помогает и лонгборду.</p>' : '') + '</div>';
@@ -772,7 +777,7 @@ function workoutHtml(phase, st, ps, ao, segment, currentPhase) {
   var ZN = { shoulders: "Плечи", hips: "ТБС", core: "Кор", balance: "Баланс", strength: "Сила", ext: "разгибание (флаг)" }, wk = ao.weak || [];
   if (wk.length && !go) {
     var zl = wk.map(function (k) { return ZN[k]; }).join(", ");
-    if (ao.acc[phase]) h += '<div class="card" style="margin-top:12px"><h3>Акцент на слабую зону: ' + esc(zl) + '</h3><p>' + (wk[0] === "ext" ? 'Флаг разгибания и разгибатели спины меньше 60 секунд: Rib Stack Push-up идёт первым в очереди акцента, прогиб подконтрольный руками, амплитуда без боли.' : '') + (wk.length > (wk[0] === "ext" ? 1 : 0) ? (wk[0] === "ext" ? ' ' : '') + 'По ' + (ao.retest ? "пересдаче " : "") + 'SRS ' + (wk.length - (wk[0] === "ext" ? 1 : 0) > 1 ? "эти зоны ниже остальных" : "эта зона ниже остальных") + ' (1 из 2 или меньше).' : '') + ' Одно упражнение-акцент: в сессии B всегда (вместо лишнего М1), в A и C через раз вместо финишера. Получается 2 акцента и 1 финишер в неделю' + (wk.length > 1 ? ". Зоны идут по очереди, начиная с самой низкой" : "") + '.</p></div>';
+    if (ao.acc[phase]) { var wz = wk.filter(function (k) { return k !== "ext"; }).length; h += '<div class="card" style="margin-top:12px"><h3>Больше внимания: ' + esc(zl.toLowerCase()) + '</h3><p>В неделе два дополнительных упражнения на ' + (wz > 1 ? "эти зоны" : "эту зону") + '.</p><details class="more"><summary>Подробнее</summary><p>' + (wk[0] === "ext" ? 'Флаг разгибания и разгибатели спины меньше 60 секунд: Rib Stack Push-up идёт первым в очереди акцента, прогиб подконтрольный руками, амплитуда без боли. ' : '') + 'По ' + (ao.retest ? "пересдаче " : "") + 'SRS ' + (wz > 1 ? "эти зоны ниже остальных" : "эта зона ниже остальных") + ' (1 из 2 или меньше). Одно упражнение-акцент: в сессии B всегда (вместо лишнего М1), в A и C через раз вместо финишера. Получается 2 акцента и 1 финишер в неделю' + (wk.length > 1 ? ". Зоны идут по очереди, начиная с самой низкой" : "") + '.</p></details></div>'; }
     else if (phase === "Peak Set") h += '<div class="card" style="margin-top:12px"><h3>Акцент в Peak Set — по пересдаче</h3><p>Сейчас слабая зона: ' + esc(zl) + '. В Peak Set акцент включится, если пересдача SRS на входе в фазу её подтвердит или покажет новую. Без пересдачи Peak Set идёт по общему шаблону.</p></div>';
   }
   if (phase === "Peak Set") h += '<div class="card" style="margin-top:12px"><h3>Ударные недели Peak Set</h3><p>Первые 2 недели фазы в М1 и М3 на один подход больше (асимметричный присед: 7 подходов вместо 5): сила и взрыв со спецификой серфа. Сессия выходит примерно на 5–7 минут длиннее. Если Peak Set длиннее 2 недель, остаток перед Glass Off идёт без добавки: это подвод к тейперу. Подход уже добавлен в дозировку.</p></div>';
@@ -891,7 +896,7 @@ function render() {
         var goS = addDays(trip, -Math.round(lay.go * 7)), psS = addDays(goS, -Math.round(lay.ps * 7)), bsS = addDays(psS, -Math.round(lay.bs * 7));
         if (!(lay.fs > 0)) { if (lay.bs > 0) bsS = start; else if (lay.ps > 0) { psS = start; bsS = start; } else { goS = start; psS = start; bsS = start; } }
         phaseNow = today >= trip ? "После трипа" : today >= goS ? "Glass Off" : today >= psS ? "Peak Set" : today >= bsS ? "Building Swell" : "Flat Spell";
-        segs = [["Flat Spell", lay.fs, start, bsS, "каждые 4–6 недель, на разгрузочной"], ["Building Swell", lay.bs, bsS, psS, "на входе"], ["Peak Set", lay.ps, psS, goS, "на входе"], ["Glass Off", lay.go, goS, trip, "на входе и после трипа"]].filter(function (s) { return s[1] > 0; });
+        segs = [["Flat Spell", lay.fs, start, bsS, "через 4–6 недель"], ["Building Swell", lay.bs, bsS, psS, "в начале фазы"], ["Peak Set", lay.ps, psS, goS, "в начале фазы"], ["Glass Off", lay.go, goS, trip, "в начале фазы и после трипа"]].filter(function (s) { return s[1] > 0; });
       }
     }
   } else wk.hidden = true;
@@ -924,10 +929,10 @@ function render() {
     segs.forEach(function (s, i) {
       var last = i === segs.length - 1, end = addDays(s[3], -1);
       var label = last ? fmt(s[2]) + " – вылет " + fmt(trip) : fmt(s[2]) + " – " + fmt(end);
-      h += '<div class="ph' + (phaseNow === s[0] ? " now" : "") + '"><span class="sw ' + COLORS[s[0]] + '"></span><div><b>' + s[0] + (phaseNow === s[0] ? '<span class="nowtag">сейчас</span>' : '') + '</b><span class="dt">' + esc(label) + '</span><span class="srs">SRS: ' + esc(s[4]) + '</span></div><div class="wk">' + nw(s[1]) + '<small>нед.</small></div></div>';
+      h += '<div class="ph' + (phaseNow === s[0] ? " now" : "") + '"><span class="sw ' + COLORS[s[0]] + '"></span><div><b>' + s[0] + (phaseNow === s[0] ? '<span class="nowtag">сейчас</span>' : '') + '</b><span class="dt">' + esc(label) + '</span><span class="sub">' + esc(PHASE_SUB[s[0]] || "") + '</span><span class="srs">Пересдать SRS: ' + esc(s[4]) + '</span></div><div class="wk">' + nw(s[1]) + '<small>нед.</small></div></div>';
     });
     h += '</div><div class="box2">';
-    if (lay.bs > 0) h += '<div class="card"><h3>Почему Building Swell ' + esc(bs.text.replace("~", "около ")) + '</h3><p>Длительность считается по двум зонам SRS: Кор и Плечи. Твой средний балл по ним ' + String(r1(bs.avg)).replace(".", ",") + ' из 2. Чем он выше, тем короче фаза.</p><p>Ступени модулей на календарь не влияют. Пересдал SRS: оценки обновятся сами, а даты и длительность фаз останутся по стартовому замеру.</p></div>';
+    if (lay.bs > 0) h += '<div class="card"><h3>Почему набор формы займёт ' + esc(bs.text.replace("~", "около ")) + '</h3><p>Длительность зависит от кора и плеч в SRS: сейчас ' + String(r1(bs.avg)).replace(".", ",") + ' из 2. Чем выше балл, тем короче фаза.</p><details class="more"><summary>Подробнее</summary><p>Building Swell считается по двум зонам SRS: Кор и Плечи. Ступени модулей на календарь не влияют. Пересдал SRS: оценки обновятся сами, а даты и длительность фаз останутся по стартовому замеру.</p></details></div>';
     if (ps && lay.ps > 0) h += '<div class="card' + (ps.kind === 0 ? " warn" : "") + '"><h3>Каким будет Peak Set: ' + ["щадящим", "безколенным", "полноценным"][ps.kind] + '</h3><p>' + ["Тейк-оф с промежуточным коленом, без прыжков.", "Тейк-оф без колена, взрывная работа умеренная.", "Взрывная работа в полном объёме."][ps.kind] + ' Тип определяют зоны SRS: ТБС, Сила и Баланс.' + (psB && psB.kind !== ps.kind ? ' По пересдаче тип сменился: на старте был ' + ["щадящий", "безколенный", "полноценный"][psB.kind] + '. Даты и длительность фаз остаются по стартовому SRS.' : '') + '</p></div>';
     if (lay.mode === "short-ps") h += '<div class="card warn"><h3>Peak Set короче обычного</h3><p>Building Swell по SRS помещается целиком, на Peak Set остаётся ' + nw(lay.ps) + ' нед. вместо 2,5. Glass Off защищён.</p></div>';
     if (lay.mode === "tight" && lay.bs === 0 && lay.ps === 0) h += '<div class="card warn"><h3>Только Glass Off</h3><p>До вылета меньше 1,5 недели: на Building Swell и Peak Set времени нет. Сейчас главное свежесть: сокращённые сессии, сон и еда по Eat-Sleep-Surf. Ничего нового не добавляй.</p></div>';
