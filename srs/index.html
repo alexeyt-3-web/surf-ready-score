@@ -224,7 +224,7 @@ a.mark { color: inherit; text-decoration: none; } a.mark:focus-visible { outline
 
 <main class="wrap">
   <header class="hero">
-    <div class="eyebrow">Eat-Sleep-Surf · Модуль 0</div>
+    <div class="eyebrow">Самопроверка</div>
     <h1>Surf-Ready Score</h1>
     <p class="lede">Одиннадцать тестов дома: коврик, стена, мяч, скотч и таймер. На выходе число от 0 до 10 и самое слабое место, с которого стоит начинать. Бесплатно. Результат остаётся на твоём устройстве.</p>
     <ul class="rules">
@@ -299,7 +299,7 @@ a.mark { color: inherit; text-decoration: none; } a.mark:focus-visible { outline
   <section id="result" hidden aria-live="polite"></section>
 
   <footer>
-    Eat-Sleep-Surf · Модуль 0, версия 6.2. SRS ничего не открывает и не закрывает: это самопроверка, решения принимаешь ты. Не заменяет врача. <a href="../privacy/">Данные и приватность</a> · <a href="https://t.me/alexeyt3" target="_blank" rel="noopener">Telegram Алекса</a>
+    Eat-Sleep-Surf. SRS ничего не открывает и не закрывает: это самопроверка, решения принимаешь ты. Не заменяет врача. <a href="../privacy/">Данные и приватность</a> · <a href="https://t.me/alexeyt3" target="_blank" rel="noopener">Telegram Алекса</a>
   </footer>
 </main>
 
@@ -474,7 +474,7 @@ function renderAll() {
   var html = "";
   ZONES.forEach(function (z) {
     var ts = TESTS.filter(function (t) { return t.zone === z.id; });
-    html += '<section class="zone"><div class="zone-head"><h2>' + esc(z.name) + '</h2><span>тестов: ' + ts.length + '</span></div>';
+    html += '<section class="zone"><div class="zone-head"><h2>' + esc(z.name) + '</h2></div>';
     ts.forEach(function (t) { html += renderTest(t); });
     html += '</section>';
   });
