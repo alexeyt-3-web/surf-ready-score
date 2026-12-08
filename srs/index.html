@@ -446,7 +446,7 @@ var KEYLINE = {
 };
 function renderTest(t) {
   var idx = TESTS.indexOf(t), zn = ZONES.filter(function (z) { return z.id === t.zone; })[0];
-  var h = '<fieldset class="test" id="t-' + t.id + '" data-step="' + idx + '"><p class="stepinfo">Тест ' + (idx + 1) + ' из ' + TESTS.length + ' · ' + esc(zn ? zn.name : "") + '</p><legend>' + esc(t.name) + '</legend>';
+  var h = '<fieldset class="test" id="t-' + t.id + '" data-step="' + idx + '"><p class="stepinfo">Тест ' + (idx + 1) + ' из ' + TESTS.length + '</p><legend>' + esc(t.name) + '</legend>';
   if (t.variants) {
     h += '<div class="chips" role="radiogroup" aria-label="Вариант теста">';
     t.variants.forEach(function (v) {
