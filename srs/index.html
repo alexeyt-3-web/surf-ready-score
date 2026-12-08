@@ -2,6 +2,25 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 /* шапка: логотип и профиль */
 .essbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px}.esslogo{display:block;line-height:0}.esslogo img{height:16px;width:auto}.essme{width:36px;height:36px;border-radius:50%;border:1.5px solid #17302A;display:grid;place-items:center;color:#17302A;text-decoration:none;flex:none}.essme:hover{background:#D2EDE0}.esslogo:focus-visible,.essme:focus-visible{outline:2px solid #17302A;outline-offset:3px;border-radius:999px}
+
+/* ---- по одному тесту на экран ---- */
+.bar-top .wrap { flex-wrap: wrap; row-gap: 8px; }
+.steps { display: none; flex: 1 1 100%; gap: 4px; margin-top: 8px; }
+html.js .steps { display: flex; }
+.steps button { flex: 1 1 0; min-width: 0; height: 30px; padding: 0; border-radius: 8px; border: 1.5px solid transparent; background: #E4E2D8; color: #566B63; font: 700 12.5px/1 var(--f-display); cursor: pointer; }
+.steps button.done { background: #3E9B72; color: #fff; }
+.steps button[aria-current="step"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.steps button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+html.js #zones .zone, html.js #extzone, html.js fieldset.test[data-step] { display: none; }
+html.js #zones .zone.cur, html.js #extzone.cur, html.js fieldset.test[data-step].cur { display: block; }
+html.js #zones fieldset.test.cur { border-bottom: 0; }
+.stepinfo { font: 600 12px/1.3 var(--f-mono); color: var(--muted); margin: 0 0 6px; float: left; width: 100%; }
+.keyline { margin: 4px 0 12px; padding: 10px 14px; border-radius: 12px; background: #FFF1D6; font-size: 15px; line-height: 1.45; }
+.keyline b { font-family: var(--f-display); }
+.stepnav { display: none; margin-top: 18px; flex-wrap: wrap; align-items: center; gap: 12px; }
+html.js .stepnav { display: flex; }
+html.js .go { display: none; }
+html.js .go.cur { display: flex; }
 </style><link rel="icon" href="../logo/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../logo/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="eat sleep surf">
@@ -200,7 +219,8 @@ a.mark { color: inherit; text-decoration: none; } a.mark:focus-visible { outline
   <div class="track" aria-hidden="true"><i id="pbar"></i></div>
   <span class="count" id="pcount" aria-live="polite">0 / 11</span>
   <a class="essme" href="../cabinet/" aria-label="Мой кабинет" title="Мой кабинет"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.8 7.2-4.8s5.9 1.6 7.2 4.8"/></svg></a>
-</div></div>
+</div><div class="wrap"><nav class="steps" id="steps" aria-label="Тесты"></nav></div>
+</div>
 
 <main class="wrap">
   <header class="hero">
@@ -254,6 +274,12 @@ a.mark { color: inherit; text-decoration: none; } a.mark:focus-visible { outline
       </div>
     </fieldset>
   </section>
+
+  <div class="stepnav" id="stepnav">
+    <button type="button" class="btn ghost" id="prevStep">Назад</button>
+    <button type="button" class="btn" id="nextStep">Далее</button>
+    <span class="left" id="stepHint"></span>
+  </div>
 
   <section class="manual" id="manual">
     <b>Скрипты на этом устройстве не запустились.</b> Отмечай ответы и считай вручную: у каждого ответа указаны баллы.
@@ -404,8 +430,23 @@ function videoFor(t) {
   if (v && v.type === "link" && v.url) return '<a class="vlink" href="' + esc(v.url) + '" target="_blank" rel="noopener">Смотреть видео</a>';
   return '<div class="vph" aria-label="Видео появится позже"><span>▶</span>Видео скоро</div>';
 }
+/* Главное в каждом тесте: одна строка перед вариантами ответа */
+var KEYLINE = {
+  apley: "корпус не прогибается, голова не наклоняется, руки идут без рывка. Касание с усилием не считается.",
+  wall: "затылок, лопатки, поясница, локти и кисти у стены до конца движения. Проверь ладонью поясницу.",
+  "9090": "переход без рук, голени на полу, колено отрывается без наклона головы и спины.",
+  thomas: "бедро свободной ноги лежит, колено сохраняет сгиб. Себя не видно: пусть смотрит партнёр или сними на телефон.",
+  core1: "таймер стартует с горизонтали, а не с начала подъёма. Корпус не проседает.",
+  plank: "оценивается амплитуда во второй половине, а не число повторов. Рёбра не проваливаются.",
+  ybt: "три круга подряд на одной ноге, без паузы и переноса веса. Покачивание за собой не чувствуется: нужен взгляд со стороны.",
+  tandem: "носок к пятке, голова поворачивается на каждый шаг, под ноги не смотреть.",
+  reflex: "ловишь той же рукой, свободная нога не касается пола. Касание сбрасывает серию.",
+  squat: "считаем не количество, а момент, когда колено пошло внутрь или упала амплитуда.",
+  push: "90° в локтях, прямая линия. Провисший таз — конец подхода."
+};
 function renderTest(t) {
-  var h = '<fieldset class="test" id="t-' + t.id + '"><legend>' + esc(t.name) + '</legend>';
+  var idx = TESTS.indexOf(t), zn = ZONES.filter(function (z) { return z.id === t.zone; })[0];
+  var h = '<fieldset class="test" id="t-' + t.id + '" data-step="' + idx + '"><p class="stepinfo">Тест ' + (idx + 1) + ' из ' + TESTS.length + ' · ' + esc(zn ? zn.name : "") + '</p><legend>' + esc(t.name) + '</legend>';
   if (t.variants) {
     h += '<div class="chips" role="radiogroup" aria-label="Вариант теста">';
     t.variants.forEach(function (v) {
@@ -413,7 +454,8 @@ function renderTest(t) {
     });
     h += '</div>';
   }
-  h += '<details class="how"><summary>Как выполнить</summary>' + videoFor(t) + '<p>' + esc(howFor(t)) + '</p></details>';
+  h += '<details class="how" open><summary>Как выполнить</summary>' + videoFor(t) + '<p>' + esc(howFor(t)) + '</p></details>';
+  if (KEYLINE[t.id]) h += '<p class="keyline"><b>Главное:</b> ' + esc(KEYLINE[t.id]) + '</p>';
   h += '<div class="opts">';
   optsFor(t).forEach(function (o, i) {
     h += '<label class="opt"><input type="radio" name="a-' + t.id + '" value="' + i + '"><span class="box"><span class="dot"></span><span class="t">' + esc(o[1]) + '<span class="pts">(' + o[0] + ' б.)</span></span></span></label>';
@@ -544,12 +586,73 @@ function show() {
     res.hidden = true; res.innerHTML = "";
     $("extsub").hidden = true;
     var hs = document.querySelectorAll('input[name="hist"]'); hs[0].checked = true;
-    renderAll(); progress(); window.scrollTo({ top: 0 });
+    renderAll(); progress(); visitedExt = false; clearDraft(); goStep(0, true); window.scrollTo({ top: 0 });
   };
 }
 
-$("calc").addEventListener("click", show);
+/* ---------- по одному тесту на экран ---------- */
+var STEPS = TESTS.length + 1;          /* 11 тестов + блок «Поясница» */
+var step = 0, visitedExt = false;
+var DRAFT = "ess-srs-draft";
+function stepDone(i) { return i < TESTS.length ? !!ans[TESTS[i].id] : (visitedExt && (hist === "no" || (extA && flexA))); }
+function renderSteps() {
+  var h = "";
+  for (var i = 0; i < STEPS; i++) {
+    var last = i === TESTS.length, name = last ? "Поясница, флаг разгибания" : TESTS[i].name;
+    h += '<button type="button" data-go="' + i + '" class="' + (stepDone(i) ? "done" : "") + '"' + (i === step ? ' aria-current="step"' : "") +
+      ' aria-label="' + esc((last ? "" : "Тест " + (i + 1) + ": ") + name + (stepDone(i) ? ", пройден" : ", не пройден")) + '" title="' + esc(name) + '">' + (last ? "П" : i + 1) + '</button>';
+  }
+  $("steps").innerHTML = h;
+}
+function goStep(i, noScroll) {
+  step = Math.max(0, Math.min(STEPS - 1, i));
+  if (step === TESTS.length) visitedExt = true;
+  Array.prototype.forEach.call(document.querySelectorAll("#zones .zone, #extzone, fieldset.test[data-step], .go"), function (el) { el.classList.remove("cur"); });
+  if (step < TESTS.length) {
+    var f = $("t-" + TESTS[step].id); f.classList.add("cur"); f.closest(".zone").classList.add("cur");
+  } else { $("extzone").classList.add("cur"); document.querySelector(".go").classList.add("cur"); }
+  $("prevStep").hidden = step === 0;
+  $("nextStep").hidden = step === STEPS - 1;
+  $("nextStep").textContent = step === TESTS.length - 1 ? "Далее: поясница" : "Далее";
+  stepHint(); renderSteps(); saveDraft();
+  if (!noScroll) { var top = document.getElementById("zones").getBoundingClientRect().top + window.scrollY - document.querySelector(".bar-top").offsetHeight - 12; window.scrollTo({ top: Math.max(0, top), behavior: "auto" }); }
+}
+function stepHint() {
+  var t = step < TESTS.length ? TESTS[step] : null;
+  $("nextStep").disabled = !!t && !ans[t.id];
+  var miss = TESTS.filter(function (x) { return !ans[x.id]; }).length;
+  $("stepHint").textContent = t && !ans[t.id] ? "Выбери ответ, чтобы идти дальше" : (miss ? "Не отмечено тестов: " + miss + ". Серые номера сверху" : "");
+}
+function saveDraft() {
+  try {
+    var r = {}; Array.prototype.forEach.call(document.querySelectorAll('main input[type="radio"]:checked'), function (el) { r[el.name] = el.value; });
+    localStorage.setItem(DRAFT, JSON.stringify({ r: r, step: step, ve: visitedExt, at: Date.now() }));
+  } catch (e) {}
+}
+function clearDraft() { try { localStorage.removeItem(DRAFT); } catch (e) {} }
+function pick(name, value) {
+  var el = document.querySelector('main input[name="' + name + '"][value="' + value + '"]');
+  if (!el) return; el.checked = true; el.dispatchEvent(new Event("change", { bubbles: true }));
+}
+function restoreDraft() {
+  var d; try { d = JSON.parse(localStorage.getItem(DRAFT) || "null"); } catch (e) { d = null; }
+  if (!d || !d.r || Date.now() - (d.at || 0) > 7 * 864e5) return false;
+  Object.keys(d.r).forEach(function (n) { if (n.indexOf("v-") === 0) pick(n, d.r[n]); });
+  ["hist"].concat(Object.keys(d.r).filter(function (n) { return n.indexOf("v-") !== 0 && n !== "hist"; })).forEach(function (n) { if (d.r[n] != null) pick(n, d.r[n]); });
+  visitedExt = !!d.ve; goStep(d.step || 0, true); return true;
+}
+$("steps").addEventListener("click", function (e) { var b = e.target.closest("[data-go]"); if (b) goStep(+b.getAttribute("data-go")); });
+$("prevStep").onclick = function () { goStep(step - 1); };
+$("nextStep").onclick = function () { goStep(step + 1); };
+document.addEventListener("change", function (e) {
+  if (!e.target || e.target.type !== "radio") return;
+  if (e.target.name.indexOf("v-") === 0) { goStep(step, true); return; }  /* смена варианта перерисовала тест */
+  stepHint(); renderSteps(); saveDraft();
+});
+
+$("calc").addEventListener("click", function () { show(); clearDraft(); });
 renderAll(); progress();
+if (!restoreDraft()) goStep(0, true);
 window.__essReady = true;
 var mm = document.getElementById("essmsg"); if (mm) mm.remove();
 })();
