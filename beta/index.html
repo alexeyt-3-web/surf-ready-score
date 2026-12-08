@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FBF9F0">
+<title>Первая волна · Eat-Sleep-Surf</title>
+<script>
+(function () {
+  try { var l = document.createElement("link"); l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Onest:wght@400;500;600&display=swap";
+    document.head.appendChild(l); } catch (x) {}
+})();
+</script>
+<style>
+/* Одна колонка 680px, бренд ESS: слоновая кость, тушь, манго, морская пена. Только светлая тема, как у всех страниц проекта. */
+:root {
+  --bg: #FBF9F0; --surface: #FFFFFF; --ink: #17302A; --muted: #566B63; --line: #E6E2CF;
+  --accent: #FFA51F; --accent-text: #C45300; --sage: #D2EDE0; --sage-deep: #3F9C80;
+  --warn-bg: #FFE3D5; --warn-ink: #66260F; --warn-line: #F0A185;
+  --f-display: "Manrope", "Avenir Next", system-ui, sans-serif;
+  --f-body: "Onest", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.55 var(--f-body); padding: 0 16px 56px; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+.wrap { max-width: 680px; margin-inline: auto; }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--accent-text); font-weight: 700; }
+button, input, textarea { font: inherit; color: inherit; }
+.mark { display: inline-flex; align-items: center; gap: 8px; font: 800 15px/1 var(--f-display); letter-spacing: .06em; padding-top: 14px; color: inherit; text-decoration: none; }
+.mark::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.eyebrow { margin-top: 28px; font: 600 12px/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: clamp(36px, 10vw, 58px); line-height: 1; font-weight: 800; letter-spacing: -.035em; margin-top: 14px; }
+.lede { margin-top: 16px; font-size: 18px; line-height: 1.5; max-width: 56ch; }
+.sec { margin-top: 40px; }
+.sec > h2 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
+.card { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.card h3 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+.card p { font-size: 15px; line-height: 1.45; }
+.card p + p { margin-top: 6px; }
+.card.warn { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-ink); }
+.card.ok { background: var(--sage); border-color: var(--sage-deep); }
+.muted { color: var(--muted); }
+.small { font-size: 13.5px; }
+.card .big { font: 800 44px/1 var(--f-display); letter-spacing: -.03em; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.card .big small { font: 600 16px/1 var(--f-display); color: var(--muted); letter-spacing: 0; }
+.zones { display: grid; gap: 10px; margin-top: 14px; }
+.zrow { display: grid; grid-template-columns: minmax(92px, 150px) 1fr 40px; gap: 12px; align-items: center; font-size: 14.5px; }
+.tr { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.tr i { display: block; height: 100%; background: var(--sage-deep); border-radius: 999px; }
+.zrow.low .tr i { background: var(--accent); }
+.zv { font: 700 14px/1 var(--f-display); text-align: right; font-variant-numeric: tabular-nums; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+.fact { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+.fact b { display: block; font: 800 20px/1.2 var(--f-display); font-variant-numeric: tabular-nums; }
+.fact span { font-size: 13px; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 0; border-bottom: 1px solid var(--line); }
+th { font: 700 12.5px/1.2 var(--f-display); color: var(--muted); }
+td:not(:first-child), th:not(:first-child) { text-align: right; }
+.actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn { appearance: none; border: 1.5px solid var(--ink); background: transparent; cursor: pointer; font: 700 14.5px/1 var(--f-display); padding: 13px 20px; border-radius: 999px; min-height: 46px; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; }
+.btn.main { background: var(--accent); border-color: var(--accent); }
+.btn:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+textarea { width: 100%; min-height: 96px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 13px; line-height: 1.4; word-break: break-all; resize: vertical; }
+.file { display: inline-flex; }
+.file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.tip { font: 600 13px/1.3 var(--f-display); color: var(--muted); }
+.steps { list-style: none; counter-reset: s; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: 15px; line-height: 1.4; }
+.steps li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; font: 800 13px/1 var(--f-display); }
+.links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+footer { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 14px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+@media (max-width: 440px) { .zrow { grid-template-columns: 92px 1fr 36px; gap: 10px; } .btn { width: 100%; justify-content: center; } }
+
+/* шапка: логотип и профиль */
+.essbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px}.esslogo{display:block;line-height:0}.esslogo img{height:18px;width:auto}.essme{width:40px;height:40px;border-radius:50%;border:1.5px solid #17302A;display:grid;place-items:center;color:#17302A;text-decoration:none;flex:none}.essme:hover{background:#D2EDE0}.esslogo:focus-visible,.essme:focus-visible{outline:2px solid #17302A;outline-offset:3px;border-radius:999px}
+</style>
+<link rel="icon" href="../logo/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../logo/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="eat sleep surf">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="eat sleep surf">
+<meta property="og:title" content="Первая волна · Eat-Sleep-Surf">
+<meta property="og:description" content="Бета-тест Eat-Sleep-Surf: бесплатная программа тренировок на суше под дату твоего трипа.">
+<meta property="og:url" content="https://alexeyt-3-web.github.io/surf-ready-score/beta/">
+<meta property="og:image" content="https://alexeyt-3-web.github.io/surf-ready-score/logo/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Бета-тест Eat-Sleep-Surf: бесплатная программа тренировок на суше под дату твоего трипа.">
+<link rel="manifest" href="/surf-ready-score/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>try { if (!localStorage.getItem("ess-beta")) localStorage.setItem("ess-beta", JSON.stringify({ at: Date.now(), via: "link" })); } catch (e) {}</script>
+<script src="../beta.js"></script>
+<style>
+.wave1 { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #FFA51F; color: #17302A; font: 800 13px/1 var(--f-display); letter-spacing: .02em; }
+.give { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 12px; }
+.give .card h3 { margin-bottom: 6px; }
+.give ul { margin: 0; padding-left: 18px; }
+.give li { margin: 4px 0; }
+.bsteps { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; counter-reset: s; }
+.bsteps li { counter-increment: s; position: relative; padding: 16px 16px 16px 58px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.bsteps li::before { content: counter(s); position: absolute; left: 16px; top: 15px; width: 28px; height: 28px; border-radius: 50%; background: #FFA51F; display: grid; place-items: center; font: 800 14px/1 var(--f-display); color: #17302A; }
+.bsteps b { display: block; font: 800 17px/1.3 var(--f-display); margin-bottom: 4px; }
+.bsteps span { color: var(--muted); font-size: 15px; line-height: 1.5; }
+.bsteps a { font-weight: 700; color: inherit; }
+.inst { margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--ink); } .inst p { margin: 0; } .inst p + p { margin-top: 6px; } .inst-ok { font-weight: 600; }
+.inst-btn { appearance: none; border: 1.5px solid var(--ink); background: transparent; cursor: pointer; font: 700 14px/1 var(--f-display); padding: 11px 16px; border-radius: 999px; color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="essbar"><a class="esslogo" href="../home/" aria-label="eat sleep surf, на главную"><img src="../logo/logo-line.svg" alt="eat sleep surf"></a><a class="essme" href="../cabinet/" aria-label="Мой кабинет" title="Мой кабинет"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.8 7.2-4.8s5.9 1.6 7.2 4.8"/></svg></a></div>
+  <span class="wave1">Первая волна · бета-тест</span>
+  <h1>Ты в первой волне</h1>
+  <p class="lede">Спасибо, что тестируешь Eat-Sleep-Surf до запуска. Всё бесплатно, а твой опыт напрямую влияет на то, какой станет программа.</p>
+
+  <section class="sec">
+    <div class="give">
+      <div class="card"><h3>Что ты получаешь</h3><ul>
+        <li>Полную программу Trips resident бесплатно: модули 1–4 и план под дату трипа</li>
+        <li>Surf-Ready Score и пересдачи по ходу подготовки</li>
+        <li>Прямую связь с Алексом в Telegram</li>
+      </ul></div>
+      <div class="card"><h3>Что я прошу взамен</h3><ul>
+        <li>Скриншот стартового результата SRS</li>
+        <li>Отчёт недели из планировщика, по желанию</li>
+        <li>Пересдачу SRS, когда планировщик попросит</li>
+        <li>Короткий отзыв в конце: в «Моём кабинете»</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Как начать</h2>
+    <ol class="bsteps">
+      <li><b>Поставь иконку на экран «Домой»</b><span>Сделай это до первого теста: на iPhone иконка и Safari хранят данные раздельно.</span><div data-install class="inst"></div></li>
+      <li><b>Пройди Surf-Ready Score</b><span>11 тестов дома, около 15 минут. Нужны коврик, стена, мяч и таймер. Сомневаешься между вариантами, бери тот, что хуже. <a href="../srs/">Пройти SRS →</a></span></li>
+      <li><b>Построй план</b><span>В результате SRS нажми «Построить план» и поставь дату вылета. Планировщик разложит подготовку по фазам.</span></li>
+      <li><b>Тренируйся и отмечай</b><span>Три сессии в неделю: A, B и C. После каждой жми «Тренировка пройдена». На смене фазы планировщик попросит пересдать SRS.</span></li>
+      <li><b>Сохрани ключ и оставь отзыв</b><span>В «Моём кабинете»: ключ страхует твои данные, отзыв помогает доработать программу. <a href="../cabinet/#feedback">Открыть кабинет →</a></span></li>
+    </ol>
+    <div class="actions"><a class="btn main" href="../srs/">Начать с SRS</a><a class="btn" href="https://t.me/alexeyt3" target="_blank" rel="noopener">Вопрос? Напиши Алексу</a></div>
+  </section>
+
+  <footer>Eat-Sleep-Surf · Первая волна. Это самопроверка и тренировки, а не диагностика. При боли, головокружении или травме сначала обсуди старт со специалистом. <a href="../privacy/">Данные и приватность</a></footer>
+</div>
+<script src="../install.js"></script>
+<script src="../inapp.js"></script>
+<script src="../menu.js"></script>
+</body>
+</html>

@@ -93,6 +93,8 @@ textarea.fbt { word-break: normal; font-size: 15px; min-height: 84px; margin-top
 .inst { margin-top: 6px; font-size: 16px; line-height: 1.5; color: var(--ink); }
 .inst p { margin: 0; } .inst p + p { margin-top: 8px; } .inst-ok { color: var(--ink); font-weight: 600; }
 .inst-btn { appearance: none; border: 1.5px solid var(--ink); background: transparent; cursor: pointer; font: 700 14px/1 var(--f-display); padding: 11px 16px; border-radius: 999px; color: var(--ink); }
+.wave1 { display: inline-flex; align-items: center; margin-top: 10px; padding: 6px 12px; border-radius: 999px; background: #FFA51F; color: #17302A; text-decoration: none; font: 800 13px/1 var(--f-display); letter-spacing: .02em; }
+.wave1[hidden], #feedback[hidden] { display: none; }
 </style>
 <link rel="icon" href="../logo/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../logo/apple-touch-icon.png">
@@ -111,12 +113,14 @@ textarea.fbt { word-break: normal; font-size: 15px; min-height: 84px; margin-top
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="../beta.js"></script>
 </head>
 <body>
 <div class="wrap">
   <div class="essbar"><a class="esslogo" href="../home/" aria-label="eat sleep surf, на главную"><img src="../logo/logo-line.svg" alt="eat sleep surf"></a><a class="essme" href="../cabinet/" aria-label="Мой кабинет" title="Мой кабинет" aria-current="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.8 7.2-4.8s5.9 1.6 7.2 4.8"/></svg></a></div>
   <div class="eyebrow">Eat-Sleep-Surf</div>
   <h1>Мой кабинет</h1>
+  <a class="wave1" id="betaBadge" href="../beta/" hidden>Первая волна · бета-тест</a>
   <p class="lede">Твои замеры SRS, план и журнал тренировок. Всё хранится только на этом телефоне, в этом браузере. Мы ничего не собираем и не видим. Чтобы не потерять прогресс, сохрани ключ.</p>
 
   <div id="browser"></div>
@@ -144,7 +148,7 @@ textarea.fbt { word-break: normal; font-size: 15px; min-height: 84px; margin-top
     <div id="preview" aria-live="polite"></div>
   </section>
 
-  <section class="sec" id="feedback">
+  <section class="sec" id="feedback" hidden>
     <h2>Отзыв о бете</h2>
     <p class="card">Ответь на что хочешь, всё необязательно. Текст никуда не отправляется сам: кнопка скопирует его и откроет Telegram Алекса, останется вставить.</p>
     <div class="fb">
@@ -444,6 +448,7 @@ $("fbSend").onclick = function () {
   window.open("https://t.me/alexeyt3", "_blank", "noopener");
 };
 
+if (window.ESS_BETA) { $("betaBadge").hidden = false; $("feedback").hidden = false; }
 renderBrowser();
 renderSummary();
 })();
