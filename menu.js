@@ -18,7 +18,6 @@
     { t: "Модуль 4 · Баланс и реактивность", u: "module-4/" },
     { t: "Библиотека упражнений", u: "library/" },
     { group: "Ты" },
-    { t: "Первая волна", d: "бета-тест: шаги и условия", u: "beta/", beta: true },
     { t: "Мой кабинет", d: "результаты, ключ, отзыв", u: "cabinet/" },
     { t: "Сохранить ключ", d: "перенос данных на другое устройство", u: "cabinet/#save" },
     { t: "Данные и приватность", u: "privacy/" },
@@ -49,7 +48,6 @@
   dlg.setAttribute("aria-label", "Меню сайта");
   var h = '<div class="nh"><img src="' + base + 'logo/logo-line.svg" alt="eat sleep surf"><button type="button" class="nx" aria-label="Закрыть меню">×</button></div><nav>';
   ITEMS.forEach(function (it) {
-    if (it.beta && !window.ESS_BETA) return;
     if (it.group) { h += '<div class="ng">' + it.group + "</div>"; return; }
     var href = it.ext || base + it.u;
     var cur = !it.ext && !/#/.test(it.u) && new URL(href).pathname === here;
