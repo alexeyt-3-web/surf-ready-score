@@ -37,6 +37,9 @@ details.sess > summary > h3 span { font: 600 13px/1.6 var(--f-body); color: var(
 details.sess > summary > h3 span::after { content: " ▾"; }
 details.sess[open] > summary > h3 span::after { content: " ▴"; }
 details.sess > summary + .it { border-top: 0; }
+.linkbtn { appearance: none; background: none; border: 0; padding: 6px 0 0; font: 600 14px/1.3 var(--f-display); color: var(--muted); text-decoration: underline; cursor: pointer; align-self: flex-start; }
+.nc-note { margin: 12px 0 0; font-size: 15px; line-height: 1.45; opacity: .9; }
+.nc-btn { appearance: none; margin-top: 14px; border: 0; border-radius: 999px; background: var(--accent); color: var(--ink); min-height: 46px; padding: 0 20px; font: 800 15px/1 var(--f-display); cursor: pointer; }
 </style><link rel="icon" href="../logo/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../logo/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="eat sleep surf">
@@ -268,7 +271,7 @@ a.mark { color: inherit; text-decoration: none; } a.mark:focus-visible { outline
   <section class="step">
     <div class="step-head"><span class="n">1</span><h2>Даты</h2></div>
     <div class="row2">
-      <div class="field"><label for="trip">Дата вылета</label><input class="inp" type="date" id="trip"></div>
+      <div class="field"><label for="trip">Дата вылета</label><input class="inp" type="date" id="trip"><button type="button" class="linkbtn" id="noTrip">Пока не знаю</button></div>
       <div class="field"><label for="start">Начал подготовку</label><input class="inp" type="date" id="start"></div>
     </div>
     <p class="hint">«Начал подготовку» подставляется сама в день первого SRS. Если уже тренируешься по плану дольше, впиши реальную дату старта, чтобы фазы не съезжали.</p>
@@ -714,7 +717,7 @@ function renderMods(st) {
 function fill() {
   $("trip").value = state.trip || ""; $("start").value = state.start || ""; $("srs0").value = state.srs0 || "";
   ZONES.forEach(function (z) { $("z-" + z.id).value = state.z[z.id] || ""; });
-  $("fext").checked = !!state.ext; $("fbs").checked = !!state.bsLow; $("fbsl").hidden = !state.ext; $("fred").checked = !!state.red; $("gym").checked = !!state.gym;
+  $("fext").checked = !!state.ext; $("fbs").checked = !!state.bsLow; $("fbsl").hidden = true; $("fred").checked = !!state.red; $("gym").checked = !!state.gym;
   $("exbox").hidden = !state.ex;
   var zf = $("zfrom");
   if (state.zSrs && state.zAt) { zf.hidden = false; zf.textContent = "Оценки подставлены из SRS от " + fmt(new Date(state.zAt)); $("zman").open = false; }
@@ -955,7 +958,7 @@ function render() {
   }
   var mCal = h.length;
   if (!bs) h += '<div class="card" style="margin-top:16px"><h3>Нужны оценки зон</h3><p>Заполни хотя бы Кор и Плечи в шаге 2: по ним считается длительность Building Swell. Пока показываю неделю Flat Spell.</p></div>';
-  else if (!lay) h += '<div class="card" style="margin-top:16px"><h3>Добавь дату вылета</h3><p>Building Swell для тебя: ' + esc(bs.text) + '. С датой построю календарь. Пока показываю неделю Flat Spell.</p></div>';
+  else if (!lay) h += trip ? '' : '<p class="meta">Календарь фаз появится, когда будет дата вылета.</p>';
   else {
     var total = segs.reduce(function (a, s) { return a + s[1]; }, 0) || 1;
     h += '<div class="bar" role="img" aria-label="Фазы до трипа">';
@@ -1046,12 +1049,23 @@ function render() {
       '<div class="nc-phase">' + esc(phaseNow) + (PHASE_SUB[phaseNow] ? ' · ' + esc(PHASE_SUB[phaseNow].toLowerCase()) : '') + '' + '</div>' +
       '<div class="nc-tags"><span class="nc-srs">SRS ' + (srsNow === null ? "–" : srsNow.toFixed(1).replace(".", ",")) + '</span>' + (nxt ? '<span class="nc-tag">Пересдать SRS: ' + fmt(nxt[2]) + '</span>' : '') + '</div></div>';
   }
+  var rt6 = state.zAt ? addDays(dayStart(new Date(state.zAt)), 42) : null;
+  if (!trip && bs) {
+    sum = '<div class="now-card"><div class="nc-days">Трип пока не запланирован</div>' +
+      '<div class="nc-phase">Flat Spell · держим форму</div>' +
+      '<div class="nc-tags"><span class="nc-srs">SRS ' + (srsNow === null ? "–" : srsNow.toFixed(1).replace(".", ",")) + '</span>' + (rt6 ? '<span class="nc-tag">' + (today >= rt6 ? 'Пора пересдать SRS' : 'Пересдать SRS: ' + fmt(rt6)) + '</span>' : '') + '</div>' +
+      '<p class="nc-note">Как возьмёшь билет, добавь дату, и план сам перестроится под трип. А пока просто поддерживаем форму.</p>' +
+      '<button type="button" class="nc-btn" id="addTrip">Добавить дату вылета</button></div>';
+  }
+  if (!rem && (phaseNow === "Flat Spell") && rt6 && today >= rt6)
+    sum += '<div class="box2"><div class="card warn"><h3>Пора пересдать SRS</h3><p>С прошлого теста прошло 6 недель. Пересдача покажет, как изменились зоны, и обновит план.</p>' + retestBtn() + '</div></div>';
   var calH = h.slice(mCal, mNote);
   h = sum + h.slice(mTitle, mCal) + h.slice(mNote, mWeek) + h.slice(mWeek, mAct) + h.slice(mRep, mHist) +
     (calH.trim() ? '<h2 class="sub-title">Календарь фаз</h2>' + calH : '') + h.slice(mAct, mRep) + h.slice(mHist);
-  $("intro").hidden = !!(lay && !state.ex);
-  if (!settingsInit) { settingsInit = true; $("settings").open = !lay || !!state.ex; }
+  $("intro").hidden = !!(bs && !state.ex);
+  if (!settingsInit) { settingsInit = true; $("settings").open = !bs || !!state.ex; }
   res.innerHTML = h;
+  if ($("addTrip")) $("addTrip").onclick = function () { $("settings").open = true; var t = $("trip"); t.scrollIntoView({ block: "center" }); try { t.focus(); if (t.showPicker) t.showPicker(); } catch (e) {} };
   try { var sk = res.querySelector(".stick"), wt = res.querySelector(".tabs.small"); if (sk && wt) sk.appendChild(wt); if (sk) Array.prototype.forEach.call(sk.querySelectorAll(".tabs"), function (t) { var c = t.querySelector("input:checked"); if (c && c.parentNode) t.scrollLeft = Math.max(0, c.parentNode.offsetLeft - 16); }); } catch (e) {}
   if ($("undoReturn")) $("undoReturn").onclick = function () {
     var cycles = state.cycles.slice();
@@ -1088,13 +1102,16 @@ function render() {
   };
 }
 
+document.addEventListener("click", function (e) {
+  if (e.target && e.target.id === "noTrip") { state.trip = ""; state.baseZ = null; $("trip").value = ""; touch(); }
+});
 function touch() { if (state.ex) { state.ex = false; $("exbox").hidden = true; } save(); render(); }
 document.addEventListener("change", function (e) {
   var el = e.target; if (!el) return;
   if (el.id === "trip") { state.trip = el.value; state.baseZ = null; }  /* новый трип = новый стартовый замер */
   else if (el.id === "start") { state.start = el.value; state.baseZ = null; }
   else if (el.id === "srs0") state.srs0 = el.value;
-  else if (el.id === "fext") { state.ext = el.checked; $("fbsl").hidden = !el.checked; }
+  else if (el.id === "fext") { state.ext = el.checked; }
   else if (el.id === "fbs") state.bsLow = el.checked;
   else if (el.id === "fred") state.red = el.checked;
   else if (el.id === "gym") state.gym = el.checked;
