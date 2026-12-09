@@ -913,6 +913,7 @@ $("returnTrip").onclick = function () {
   $("welcome").scrollIntoView();
 };
 function render() {
+  noExt();
   renderedDay = isoD(new Date());
   var away = !!state.trip && state.trip <= renderedDay;
   $("away").hidden = !away;
@@ -1117,6 +1118,8 @@ function render() {
 document.addEventListener("click", function (e) {
   if (e.target && e.target.id === "noTrip") { state.trip = ""; state.baseZ = null; $("trip").value = ""; touch(); }
 });
+/* Флаг разгибания убран 9 декабря: старые сохранённые значения не учитываем */
+function noExt() { state.ext = false; }
 function touch() { if (state.ex) { state.ex = false; $("exbox").hidden = true; } save(); render(); }
 document.addEventListener("change", function (e) {
   var el = e.target; if (!el) return;

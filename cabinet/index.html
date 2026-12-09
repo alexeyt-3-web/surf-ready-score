@@ -291,7 +291,7 @@ function summaryHtml(d, compact) {
       ZONES.map(function (q) { return '<tr><td>' + esc(q[1]) + '</td>' + rows.map(function (r) { var v = sc(r[2][q[0]]); return '<td>' + (v === null ? "–" : n1(v)) + '</td>'; }).join("") + '</tr>'; }).join("") +
       '<tr><td><b>SRS</b></td>' + rows.map(function (r) { var s = 0, ok = true; ZONES.forEach(function (q) { var v = sc(r[2][q[0]]); if (v === null) ok = false; else s += v; }); return '<td><b>' + (ok ? n1(s) : "–") + '</b></td>'; }).join("") + '</tr></table></div>';
   }
-  if (t.red || t.ext) h += '<div class="card warn"><h3>' + (t.red ? "Красный флаг в SRS" : "Флаг разгибания") + '</h3><p>' + (t.red ? "Обсуди старт со специалистом. План доступен, но это самопроверка, не диагностика." : "План учитывает флаг: Rib Stack Extension заменён на Bird Dog.") + '</p></div>';
+  if (t.red) h += '<div class="card warn"><h3>Красный флаг в SRS</h3><p>Обсуди старт со специалистом. План доступен, но это самопроверка, не диагностика.</p></div>';
   return h;
 }
 function renderSummary() {
@@ -427,7 +427,6 @@ function feedbackText() {
       L.push("SRS " + (d.srs === null ? "–" : n1(d.srs)) + " / 10" + (d.zAt ? " (" + fmtTs(d.zAt) + ")" : ""));
       L.push(ZONES.map(function (q) { var v = d.z[q[0]]; return q[1] + " " + (v === null ? "–" : n1(v)); }).join(", "));
       if (t.red) L.push("Красный флаг в SRS");
-      if (t.ext) L.push("Флаг разгибания");
       L.push("Вылет: " + (t.trip ? fmt(parseD(t.trip)) : "не указан"));
       L.push("Отмечено тренировок: " + d.workouts.length + ", трипов в истории: " + d.cycles.length);
     }
