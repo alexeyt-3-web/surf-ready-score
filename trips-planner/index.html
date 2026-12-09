@@ -40,6 +40,10 @@ details.sess > summary + .it { border-top: 0; }
 .linkbtn { appearance: none; background: none; border: 0; padding: 6px 0 0; font: 600 14px/1.3 var(--f-display); color: var(--muted); text-decoration: underline; cursor: pointer; align-self: flex-start; }
 .nc-note { margin: 12px 0 0; font-size: 15px; line-height: 1.45; opacity: .9; }
 .nc-btn { appearance: none; margin-top: 14px; border: 0; border-radius: 999px; background: var(--accent); color: var(--ink); min-height: 46px; padding: 0 20px; font: 800 15px/1 var(--f-display); cursor: pointer; }
+#res .it .bl { display: flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; font: 600 13px/1.3 var(--f-display); color: var(--muted); }
+#res .it .bl .md { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--muted); }
+.md-m1 { background: #3E9B72 !important; } .md-m2 { background: #2F6FA8 !important; } .md-m3L, .md-m3S { background: #FFA51F !important; } .md-m4 { background: #8A6BBE !important; }
+#res .it .bl .tg { margin-left: 2px; padding: 2px 8px; border-radius: 999px; background: #FFF1D6; color: var(--ink); font-size: 11.5px; }
 </style><link rel="icon" href="../logo/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../logo/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="eat sleep surf">
@@ -58,6 +62,7 @@ details.sess > summary + .it { border-top: 0; }
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#FBF9F0">
+<script src="../levels.js"></script>
 </head><body>
 <title>Планировщик трипа</title>
 <script>
@@ -627,6 +632,7 @@ var SRS_URL = "../srs/";
 var SCORES = ["0", "0.3", "0.5", "0.7", "1", "1.3", "1.5", "1.7", "2"];
 Array.prototype.forEach.call(document.querySelectorAll('.howlink[href^="#"]'), function (l) { l.addEventListener("click", function () { var r = document.getElementById("ref"); if (r) r.open = true; }); });
 function plural(n, a, b, c) { var m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; }
+var MODNAME = { "М1": "Общая база", "М2": "Гребля", "М3": "Тейк-оф", "М3L": "Тейк-оф", "М3S": "Тейк-оф · шортборд", "М4": "Баланс" };
 var PHASE_SUB = { "Flat Spell": "Поддержка, пока трип далеко", "Building Swell": "Набираем форму", "Peak Set": "Пик: взрывная работа, тейк-оф, баланс", "Glass Off": "Разгрузка перед вылетом, приезжаешь свежим" };
 var COLORS = { "Flat Spell": "s-fs", "Building Swell": "s-bs", "Peak Set": "s-ps", "Glass Off": "s-go" };
 var tripDemo = new URLSearchParams(location.search).get("preview") === "trip";
@@ -843,7 +849,8 @@ function workoutHtml(phase, st, ps, ao, segment, currentPhase) {
       else if (!step && state.over[mod] !== "closed" && mod !== "М3S") { d = { text: "Нужна оценка зоны " + (mod === "М4" ? "Баланс" : mod === "М1" ? "Кор" : mod === "М2" ? "Плечи" : "ТБС и Сила") + " из SRS, чтобы выбрать ступень.", how: "", crit: "" }; warn = true; }
       else { d = doseText(e, step, go, it.pos === 0, extra); warn = !!(d.early || d.closed); if (d.plus) d.text += e.boost ? " (+2 подхода: ударный Peak Set)" : " (+1 подход: ударный Peak Set)"; if (note) d.text += note; }
       var mn = insteadOf ? "М1 вместо " + insteadOf : mod === "М3L" ? "М3 лонгборд" : mod === "М3S" ? "М3 шортборд" : mod;
-      h += '<div class="it"><div class="bl">' + esc(it.pos === 0 ? "Блок 0" : it.fin ? "Финишер" : it.acc ? "Акцент" : "Слот " + it.pos) + '<em>' + esc(mn) + '</em></div><div class="bd"><div class="nmx">' + esc(e.name) + (step && !warn ? '<span class="st">' + esc(d.used || step) + '</span>' : '') + '</div><p class="ds' + (warn ? " w" : "") + '">' + esc(d.text) + '</p>';
+      var tagx = it.fin ? '<span class="tg">Финишер</span>' : it.acc ? '<span class="tg">Акцент</span>' : '';
+      h += '<div class="it"><div class="bl"><span class="md md-' + esc(String(it.mod).replace("М", "m")) + '"></span>' + esc((insteadOf ? "Общая база вместо «" + (MODNAME[insteadOf] || insteadOf) + "»" : MODNAME[mod] || mn)) + tagx + '</div><div class="bd"><div class="nmx">' + esc(e.name) + (step && !warn ? '<span class="st">' + esc(d.used || step) + '</span>' : '') + '</div><p class="ds' + (warn ? " w" : "") + '">' + esc(d.text) + '</p>';
       h += '<details><summary>Как выполнять</summary>' + exerciseVideo(e, d.used, vv) + (d.how ? '<p>' + esc(d.how) + '</p>' : '') + (d.crit ? '<p>Дальше: ' + esc(d.crit) + '</p>' : '') + (e.tip ? '<p>' + esc(e.tip) + '</p>' : '') + '</details>';
       var sw = !insteadOf && mod === "М4" ? m4Swap(it.ex, it.wk) : null;
       if (sw && byId[sw] && step) { var so = byId[sw], sd = doseText(so, step, go, false, false); h += '<p class="swap">' + esc({ "m4-partner": "Есть партнёр?", "m4-slack": "Есть слэклайн?", "m4-board": "Есть балансборд?" }[sw] || "") + ' Можно заменить на <a href="' + LIB_URL + '#' + sw + '" target="_blank" rel="noopener">' + esc(so.name) + '</a>' + (sd.used && sd.used !== "любая" ? ' (' + esc(sd.used) + ')' : '') + ': ' + esc(sd.text) + '</p>'; }
