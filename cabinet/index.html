@@ -118,6 +118,7 @@ details.fold .card { margin-top: 10px; }
 .lvl select.inp { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); font: 600 15px/1 var(--f-body); color: var(--ink); }
 @media (max-width: 420px) { .lvl { grid-template-columns: 1fr; } }
 #levels .hint { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.lvl small.sb-ok { color: var(--sage-deep); font-weight: 700; }
 </style>
 <link rel="icon" href="../logo/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../logo/apple-touch-icon.png">
@@ -314,7 +315,8 @@ function summaryHtml(d, compact) {
     var opts = '<option value="">' + (m[0] === "М3S" ? "не открыт" : "по SRS: " + (auto ? LEVEL_RU[auto] : "–")) + '</option>' +
       ORDER_L.map(function (sx) { return '<option value="' + sx + '"' + (o === sx ? " selected" : "") + '>' + LEVEL_RU[sx] + '</option>'; }).join("") +
       (m[0] !== "М3S" ? '<option value="closed"' + (o === "closed" ? " selected" : "") + '>не открыт</option>' : '');
-    return '<label class="lvl"><span>' + esc(m[1]) + (m[0] === "М3S" ? '<small>после уровня «Сильный» на лонгборде</small>' : '') + '</span><select class="inp" data-mod="' + m[0] + '">' + opts + '</select></label>';
+    var l3c = over["М3L"] && over["М3L"] !== "closed" ? over["М3L"] : step(m3), sbReady = m[0] === "М3S" && !o && ORDER_L.indexOf(l3c) >= 3;
+    return '<label class="lvl"><span>' + esc(m[1]) + (m[0] === "М3S" ? (sbReady ? '<small class="sb-ok">Лонгборд на уровне «' + LEVEL_RU[l3c] + '»: пора открыть, начни с «Лёгкого»</small>' : '<small>после уровня «Сильный» на лонгборде</small>') : '') + '</span><select class="inp" data-mod="' + m[0] + '">' + opts + '</select></label>';
   }).join("") + '</div><p class="tip" id="lvlTip" aria-live="polite"></p>';
   /* история SRS: стартовый, предыдущий, текущий */
   var rows = [];

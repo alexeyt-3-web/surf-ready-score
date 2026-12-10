@@ -637,6 +637,7 @@ var SCORES = ["0", "0.3", "0.5", "0.7", "1", "1.3", "1.5", "1.7", "2"];
 Array.prototype.forEach.call(document.querySelectorAll('.howlink[href^="#"]'), function (l) { l.addEventListener("click", function () { var r = document.getElementById("ref"); if (r) r.open = true; }); });
 function plural(n, a, b, c) { var m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; }
 var MODNAME = { "М1": "Общая база", "М2": "Гребля", "М3": "Тейк-оф", "М3L": "Тейк-оф", "М3S": "Тейк-оф · шортборд", "М4": "Баланс" };
+var STEP_RU = { R2: "Старт", R1: "Лёгкий", Base: "Базовый", P1: "Сильный", P2: "Пиковый" };
 var PHASE_SUB = { "Flat Spell": "Поддержка, пока трип далеко", "Building Swell": "Набираем форму", "Peak Set": "Пик: взрывная работа, тейк-оф, баланс", "Glass Off": "Разгрузка перед вылетом, приезжаешь свежим" };
 var COLORS = { "Flat Spell": "s-fs", "Building Swell": "s-bs", "Peak Set": "s-ps", "Glass Off": "s-go" };
 var tripDemo = new URLSearchParams(location.search).get("preview") === "trip";
@@ -994,8 +995,8 @@ function render() {
   var mNote = h.length;
   if (phaseNow === "После трипа" && !lay) h += '<div class="card" style="margin-top:16px"><h3>После трипа</h3><p>Пересдай SRS и возвращайся во Flat Spell: ниже его неделя. Для следующего трипа поставь новую дату вылета и дату старта.</p></div>';
   var st3 = st.eff["М3S"], l3 = st.eff["М3L"];
-  if (!st3 && ORDER.indexOf(l3) >= 3) h += '<div class="box2"><div class="card ok"><h3>Пора открыть шортборд-ветку</h3><p>Лонгборд у тебя на ' + l3 + ': можно добавлять М3 шортборд. Открой его вручную в шаге 3, начни с R1. Даже если катаешь только лонгборд, это отличные развивающие упражнения: Rib Stack Tuck и Shortboard Pop-up дают взрывной тейк-оф и контроль корпуса, и это помогает развитию лонгборд-ветки тоже.</p></div></div>';
-  if (st3 && ORDER.indexOf(l3) < 3) h += '<div class="box2"><div class="card warn"><h3>Шортборд раньше лонгборда</h3><p>Шортборд-ветка открывается после уверенного P1 в лонгборде, а у тебя лонгборд ' + (l3 || "не открыт") + '. Это предупреждение, не запрет: если начинаешь шортборд, следи за поясницей и контролем ротации.</p></div></div>';
+  if (!st3 && ORDER.indexOf(l3) >= 3) h += '<div class="box2"><div class="card ok"><h3>Пора открыть шортборд-ветку</h3><p>Лонгборд у тебя на уровне «' + (STEP_RU[l3] || l3) + '»: можно открыть шортборд-ветку и начать с уровня «Лёгкий». Даже если катаешь только лонгборд, это отличные развивающие упражнения: Rib Stack Tuck и Shortboard Pop-up дают взрывной тейк-оф и контроль корпуса, и это помогает развитию лонгборд-ветки тоже.</p><div class="actions"><button class="btn main" id="openSB" type="button">Открыть шортборд-ветку</button></div></div></div>';
+  if (st3 && ORDER.indexOf(l3) < 3) h += '<div class="box2"><div class="card warn"><h3>Шортборд раньше лонгборда</h3><p>Шортборд-ветка открывается после уверенного уровня «Сильный» в лонгборде, а у тебя лонгборд ' + (l3 ? '«' + (STEP_RU[l3] || l3) + '»' : "не открыт") + '. Это предупреждение, не запрет: если начинаешь шортборд, следи за поясницей и контролем ротации.</p></div></div>';
   var g = srsGate(srsNow, sc(state.srs0), phaseNow);
   if (g.kind !== "none") h += '<div class="box2"><div class="card ' + g.kind + '"><h3>SRS к прошлому замеру</h3><p>' + esc(g.text) + '</p></div></div>';
   if (state.red) h += '<div class="box2"><div class="card warn"><h3>Красный флаг</h3><p>Обсуди старт со специалистом. План ниже доступен, но это самопроверка, не диагностика.</p></div></div>';
@@ -1078,6 +1079,7 @@ function render() {
   $("intro").hidden = !!(bs && !state.ex);
   if (!settingsInit) { settingsInit = true; $("settings").open = !bs || !!state.ex; }
   res.innerHTML = h;
+  if ($("openSB")) $("openSB").onclick = function () { state.over["М3S"] = "R1"; touch(); };
   if ($("addTrip")) $("addTrip").onclick = function () { $("settings").open = true; var t = $("trip"); t.scrollIntoView({ block: "center" }); try { t.focus(); if (t.showPicker) t.showPicker(); } catch (e) {} };
   try { var sk = res.querySelector(".stick"), wt = res.querySelector(".tabs.small"); if (sk && wt) sk.appendChild(wt); if (sk) Array.prototype.forEach.call(sk.querySelectorAll(".tabs"), function (t) { var c = t.querySelector("input:checked"); if (c && c.parentNode) t.scrollLeft = Math.max(0, c.parentNode.offsetLeft - 16); }); } catch (e) {}
   if ($("undoReturn")) $("undoReturn").onclick = function () {
