@@ -77,3 +77,30 @@
     };
   });
 })();
+
+/* Обновление страницы жестом «потянуть вниз» в приложении с экрана «Домой»:
+   в таком режиме у iPhone нет своего обновления, делаем своё. В обычном браузере не включается. */
+(function () {
+  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  if (!standalone || !("ontouchstart" in window)) return;
+  var startY = null, dy = 0, TH = 80;
+  var tip = document.createElement("div");
+  tip.style.cssText = "position:fixed;left:50%;top:0;z-index:60;transform:translate(-50%,-60px);transition:transform .15s;padding:8px 14px;border-radius:999px;background:#17302A;color:#FBF9F0;font:700 13px/1 Manrope,system-ui,sans-serif;pointer-events:none;margin-top:env(safe-area-inset-top)";
+  tip.textContent = "Потяни, чтобы обновить";
+  document.body.appendChild(tip);
+  function atTop() { return (window.scrollY || document.documentElement.scrollTop) <= 0; }
+  function inField(t) { return t && t.closest && t.closest("input, textarea, select, dialog, [contenteditable]"); }
+  window.addEventListener("touchstart", function (e) { startY = atTop() && !inField(e.target) && e.touches.length === 1 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  window.addEventListener("touchmove", function (e) {
+    if (startY === null) return;
+    dy = e.touches[0].clientY - startY;
+    if (dy <= 0 || !atTop()) { tip.style.transform = "translate(-50%,-60px)"; return; }
+    tip.textContent = dy > TH ? "Отпусти, чтобы обновить" : "Потяни, чтобы обновить";
+    tip.style.transform = "translate(-50%," + (Math.min(dy / 2, 60) - 50) + "px)";
+  }, { passive: true });
+  window.addEventListener("touchend", function () {
+    if (startY !== null && dy > TH && atTop()) { tip.textContent = "Обновляю…"; location.reload(); }
+    else tip.style.transform = "translate(-50%,-60px)";
+    startY = null; dy = 0;
+  });
+})();

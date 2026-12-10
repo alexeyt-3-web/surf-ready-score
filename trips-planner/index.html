@@ -722,7 +722,7 @@ function renderMods(st) {
     h += '<div class="mod"><div class="nm">' + esc(title) + '<small>' + esc(sub2) + '</small></div><select class="inp" id="m-' + m.key + '" data-mod="' + m.key + '" aria-label="Ступень ' + esc(m.name) + '"><option value="">' + auto + '</option>';
     ORDER.forEach(function (s) { h += '<option value="' + s + '"' + (o === s ? " selected" : "") + '>' + s + '</option>'; });
     if (m.key !== "М3S") h += '<option value="closed"' + (o === "closed" ? " selected" : "") + '>не открыт</option>';
-    h += '</select>' + (m.key === "М3S" && !st.eff["М3S"] && ORDER.indexOf(st.eff["М3L"]) >= 3 ? '<p class="hint" style="grid-column:1/-1;margin-top:0;color:var(--sage-deep);font-weight:700">Лонгборд на ' + st.eff["М3L"] + ': открой шортборд-ветку с R1, она помогает и лонгборду.</p>' : '') + '</div>';
+    h += '</select>' + (m.key === "М3S" && !st.eff["М3S"] && ORDER.indexOf(st.eff["М3L"]) >= 3 ? '<p class="hint" style="grid-column:1/-1;margin-top:0;color:var(--sage-deep);font-weight:700">Лонгборд на уровне «' + (STEP_RU[st.eff["М3L"]] || st.eff["М3L"]) + '»: открой шортборд-ветку с уровня «Старт», она помогает и лонгборду.</p>' : '') + '</div>';
   });
   $("mods").innerHTML = h;
 }
@@ -995,7 +995,7 @@ function render() {
   var mNote = h.length;
   if (phaseNow === "После трипа" && !lay) h += '<div class="card" style="margin-top:16px"><h3>После трипа</h3><p>Пересдай SRS и возвращайся во Flat Spell: ниже его неделя. Для следующего трипа поставь новую дату вылета и дату старта.</p></div>';
   var st3 = st.eff["М3S"], l3 = st.eff["М3L"];
-  if (!st3 && ORDER.indexOf(l3) >= 3) h += '<div class="box2"><div class="card ok"><h3>Пора открыть шортборд-ветку</h3><p>Лонгборд у тебя на уровне «' + (STEP_RU[l3] || l3) + '»: можно открыть шортборд-ветку и начать с уровня «Лёгкий». Даже если катаешь только лонгборд, это отличные развивающие упражнения: Rib Stack Tuck и Shortboard Pop-up дают взрывной тейк-оф и контроль корпуса, и это помогает развитию лонгборд-ветки тоже.</p><div class="actions"><button class="btn main" id="openSB" type="button">Открыть шортборд-ветку</button></div></div></div>';
+  if (!st3 && ORDER.indexOf(l3) >= 3) h += '<div class="box2"><div class="card ok"><h3>Пора открыть шортборд-ветку</h3><p>Лонгборд у тебя на уровне «' + (STEP_RU[l3] || l3) + '»: можно открыть шортборд-ветку и начать с уровня «Старт». Даже если катаешь только лонгборд, это отличные развивающие упражнения: Rib Stack Tuck и Shortboard Pop-up дают взрывной тейк-оф и контроль корпуса, и это помогает развитию лонгборд-ветки тоже.</p><div class="actions"><button class="btn main" id="openSB" type="button">Открыть шортборд-ветку</button></div></div></div>';
   if (st3 && ORDER.indexOf(l3) < 3) h += '<div class="box2"><div class="card warn"><h3>Шортборд раньше лонгборда</h3><p>Шортборд-ветка открывается после уверенного уровня «Сильный» в лонгборде, а у тебя лонгборд ' + (l3 ? '«' + (STEP_RU[l3] || l3) + '»' : "не открыт") + '. Это предупреждение, не запрет: если начинаешь шортборд, следи за поясницей и контролем ротации.</p></div></div>';
   var g = srsGate(srsNow, sc(state.srs0), phaseNow);
   if (g.kind !== "none") h += '<div class="box2"><div class="card ' + g.kind + '"><h3>SRS к прошлому замеру</h3><p>' + esc(g.text) + '</p></div></div>';
@@ -1079,7 +1079,7 @@ function render() {
   $("intro").hidden = !!(bs && !state.ex);
   if (!settingsInit) { settingsInit = true; $("settings").open = !bs || !!state.ex; }
   res.innerHTML = h;
-  if ($("openSB")) $("openSB").onclick = function () { state.over["М3S"] = "R1"; touch(); };
+  if ($("openSB")) $("openSB").onclick = function () { state.over["М3S"] = "R2"; touch(); };
   if ($("addTrip")) $("addTrip").onclick = function () { $("settings").open = true; var t = $("trip"); t.scrollIntoView({ block: "center" }); try { t.focus(); if (t.showPicker) t.showPicker(); } catch (e) {} };
   try { var sk = res.querySelector(".stick"), wt = res.querySelector(".tabs.small"); if (sk && wt) sk.appendChild(wt); if (sk) Array.prototype.forEach.call(sk.querySelectorAll(".tabs"), function (t) { var c = t.querySelector("input:checked"); if (c && c.parentNode) t.scrollLeft = Math.max(0, c.parentNode.offsetLeft - 16); }); } catch (e) {}
   if ($("undoReturn")) $("undoReturn").onclick = function () {

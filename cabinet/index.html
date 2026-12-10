@@ -316,7 +316,7 @@ function summaryHtml(d, compact) {
       ORDER_L.map(function (sx) { return '<option value="' + sx + '"' + (o === sx ? " selected" : "") + '>' + LEVEL_RU[sx] + '</option>'; }).join("") +
       (m[0] !== "М3S" ? '<option value="closed"' + (o === "closed" ? " selected" : "") + '>не открыт</option>' : '');
     var l3c = over["М3L"] && over["М3L"] !== "closed" ? over["М3L"] : step(m3), sbReady = m[0] === "М3S" && !o && ORDER_L.indexOf(l3c) >= 3;
-    return '<label class="lvl"><span>' + esc(m[1]) + (m[0] === "М3S" ? (sbReady ? '<small class="sb-ok">Лонгборд на уровне «' + LEVEL_RU[l3c] + '»: пора открыть, начни с «Лёгкого»</small>' : '<small>после уровня «Сильный» на лонгборде</small>') : '') + '</span><select class="inp" data-mod="' + m[0] + '">' + opts + '</select></label>';
+    return '<label class="lvl"><span>' + esc(m[1]) + (m[0] === "М3S" ? (sbReady ? '<small class="sb-ok">Лонгборд на уровне «' + LEVEL_RU[l3c] + '»: пора открыть, начни со «Старта»</small>' : '<small>после уровня «Сильный» на лонгборде</small>') : '') + '</span><select class="inp" data-mod="' + m[0] + '">' + opts + '</select></label>';
   }).join("") + '</div><p class="tip" id="lvlTip" aria-live="polite"></p>';
   /* история SRS: стартовый, предыдущий, текущий */
   var rows = [];
