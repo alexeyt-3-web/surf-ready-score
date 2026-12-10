@@ -111,6 +111,13 @@ details.fold[open] > summary b::after { content: " ▴"; }
 details.fold > summary span { font-size: 14px; color: var(--muted); }
 details.fold .card { margin-top: 10px; }
 #save .hint { margin-top: 6px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.lvls { display: grid; gap: 10px; margin-top: 10px; }
+.lvl { display: grid; grid-template-columns: 1fr 170px; gap: 6px 12px; align-items: center; }
+.lvl > span { font: 700 15px/1.3 var(--f-display); }
+.lvl small { display: block; font: 500 13px/1.3 var(--f-body); color: var(--muted); }
+.lvl select.inp { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); font: 600 15px/1 var(--f-body); color: var(--ink); }
+@media (max-width: 420px) { .lvl { grid-template-columns: 1fr; } }
+#levels .hint { color: var(--muted); font-size: 14px; line-height: 1.45; }
 </style>
 <link rel="icon" href="../logo/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../logo/apple-touch-icon.png">
@@ -223,6 +230,7 @@ function parseD(s) { if (!s) return null; var p = String(s).split("-"); return p
 function fmt(d) { return d ? d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) : "–"; }
 function fmtTs(t) { return t ? fmt(new Date(t)) : ""; }
 function sc(v) { return v === "" || v == null ? null : parseFloat(v); }
+var LEVEL_RU = { R2: "Старт", R1: "Лёгкий", Base: "Базовый", P1: "Сильный", P2: "Пиковый" }, ORDER_L = ["R2", "R1", "Base", "P1", "P2"], levelsOpen = false;
 function step(x) { return x === null || isNaN(x) ? null : x <= 0.5 + E ? "R2" : x < 1.5 - E ? "R1" : "Base"; }
 
 /* ---------- чтение данных с устройства ---------- */
@@ -300,11 +308,14 @@ function summaryHtml(d, compact) {
   /* ступени модулей: ручная ступень из планировщика или стартовая по зонам */
   var over = t.over || {}, z = d.z;
   var m3 = z.hips === null || z.strength === null ? null : (z.hips + z.strength) / 2;
-  h += '<details class="fold" id="levels"><summary><b>Уровни модулей и история SRS</b><span>Где ты сейчас в каждом модуле</span></summary><div class="card"><table><tr><th>Модуль</th><th>Сейчас</th></tr>' + MODS.map(function (m) {
-    var auto = step(m[2] ? z[m[2]] : m3), o = over[m[0]];
-    var val = o === "closed" ? "не открыт" : o || auto || "–";
-    return '<tr><td>' + esc(m[1]) + '</td><td>' + esc(val) + (o && o !== "closed" ? ' <span class="muted small">вручную</span>' : '') + '</td></tr>';
-  }).join("") + (over["М3S"] && over["М3S"] !== "closed" ? '<tr><td>Тейк-оф · шортборд</td><td>' + esc(over["М3S"]) + '</td></tr>' : '') + '</table></div>';
+  h += '<details class="fold" id="levels"' + (levelsOpen ? ' open' : '') + '><summary><b>Уровни модулей и история SRS</b><span>Где ты сейчас в каждом модуле и как менялся SRS</span></summary>';
+  h += '<p class="hint" style="margin-top:2px">Стало легко по критерию из библиотеки — переключи уровень. Поменяются упражнения в плане, даты останутся.</p><div class="lvls">' + MODS.concat([["М3S", "Тейк-оф · шортборд", null]]).map(function (m) {
+    var auto = m[0] === "М3S" ? null : step(m[2] ? z[m[2]] : m3), o = over[m[0]] || "";
+    var opts = '<option value="">' + (m[0] === "М3S" ? "не открыт" : "по SRS: " + (auto ? LEVEL_RU[auto] : "–")) + '</option>' +
+      ORDER_L.map(function (sx) { return '<option value="' + sx + '"' + (o === sx ? " selected" : "") + '>' + LEVEL_RU[sx] + '</option>'; }).join("") +
+      (m[0] !== "М3S" ? '<option value="closed"' + (o === "closed" ? " selected" : "") + '>не открыт</option>' : '');
+    return '<label class="lvl"><span>' + esc(m[1]) + (m[0] === "М3S" ? '<small>после уровня «Сильный» на лонгборде</small>' : '') + '</span><select class="inp" data-mod="' + m[0] + '">' + opts + '</select></label>';
+  }).join("") + '</div><p class="tip" id="lvlTip" aria-live="polite"></p>';
   /* история SRS: стартовый, предыдущий, текущий */
   var rows = [];
   if (t.baseZ && t.baseZ.z) rows.push(["Стартовый", t.baseZ.at, t.baseZ.z]);
@@ -471,6 +482,18 @@ $("fbSend").onclick = function () {
 
 renderBrowser();
 renderSummary();
+/* смена уровня модуля: пишем в план (тот же ess-trip-v2.over, что и планировщик) */
+document.addEventListener("change", function (e) {
+  var sel = e.target; if (!sel || !sel.matches || !sel.matches("#levels select[data-mod]")) return;
+  try {
+    var raw = LS.getItem("ess-trip-v2"), t = raw ? JSON.parse(raw) : null; if (!t) return;
+    t.over = t.over || {}; if (sel.value) t.over[sel.dataset.mod] = sel.value; else delete t.over[sel.dataset.mod];
+    LS.setItem("ess-trip-v2", JSON.stringify(t));
+  } catch (x) { $("lvlTip").textContent = "Не получилось сохранить"; return; }
+  levelsOpen = true; renderSummary();
+  var tip = $("lvlTip"); if (tip) tip.textContent = "Сохранено. План уже обновлён.";
+});
+document.addEventListener("toggle", function (e) { if (e.target && e.target.id === "levels") levelsOpen = e.target.open; }, true);
 function openHash() { var id = location.hash.slice(1), el = id && document.getElementById(id); if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView({ block: "start" }); } }
 window.addEventListener("hashchange", openHash); openHash();
 })();
