@@ -93,6 +93,24 @@ textarea.fbt { word-break: normal; font-size: 15px; min-height: 84px; margin-top
 .inst { margin-top: 6px; font-size: 16px; line-height: 1.5; color: var(--ink); }
 .inst p { margin: 0; } .inst p + p { margin-top: 8px; } .inst-ok { color: var(--ink); font-weight: 600; }
 .inst-btn { appearance: none; border: 1.5px solid var(--ink); background: transparent; cursor: pointer; font: 700 14px/1 var(--f-display); padding: 11px 16px; border-radius: 999px; color: var(--ink); }
+.now-card { margin-top: 18px; padding: 18px; border-radius: 18px; background: var(--ink); color: var(--bg); }
+.nc-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.nc-label { font: 600 13px/1.3 var(--f-display); opacity: .8; }
+.nc-big { font: 800 44px/1 var(--f-display); letter-spacing: -.03em; color: var(--accent); margin-top: 4px; }
+.nc-big small { font: 600 16px/1 var(--f-display); color: var(--bg); opacity: .7; letter-spacing: 0; }
+.nc-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--accent); color: var(--ink); text-decoration: none; font: 800 15px/1 var(--f-display); white-space: nowrap; }
+.nc-tags { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.nc-tag { border: 1px solid rgba(251,249,240,.4); border-radius: 999px; padding: 5px 11px; font: 600 13px/1.2 var(--f-display); }
+details.fold { margin: 14px 0 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 0 16px; }
+details.fold[open] { padding-bottom: 16px; }
+details.fold > summary { list-style: none; cursor: pointer; padding: 15px 0; display: flex; flex-direction: column; gap: 2px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary b { font: 800 17px/1.3 var(--f-display); }
+details.fold > summary b::after { content: " ▾"; color: var(--muted); font-size: 13px; }
+details.fold[open] > summary b::after { content: " ▴"; }
+details.fold > summary span { font-size: 14px; color: var(--muted); }
+details.fold .card { margin-top: 10px; }
+#save .hint { margin-top: 6px; color: var(--muted); font-size: 15px; line-height: 1.45; }
 </style>
 <link rel="icon" href="../logo/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../logo/apple-touch-icon.png">
@@ -118,14 +136,14 @@ textarea.fbt { word-break: normal; font-size: 15px; min-height: 84px; margin-top
   <div class="essbar"><a class="esslogo" href="../home/" aria-label="eat sleep surf, на главную"><img src="../logo/logo-line.svg" alt="eat sleep surf"></a><a class="essme" href="../cabinet/" aria-label="Мой кабинет" title="Мой кабинет" aria-current="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.8 7.2-4.8s5.9 1.6 7.2 4.8"/></svg></a></div>
   <div class="eyebrow">Eat-Sleep-Surf</div>
   <h1>Мой кабинет</h1>
-  <p class="lede">Твои замеры SRS, план и журнал тренировок. Всё хранится только на этом телефоне, в этом браузере. Мы ничего не собираем и не видим. Чтобы не потерять прогресс, сохрани ключ.</p>
+  <p class="lede">SRS, план и тренировки. Всё хранится только на этом телефоне.</p>
 
   <div id="browser"></div>
   <div id="summary"></div>
 
   <section class="sec" id="save">
-    <h2>Сохранить ключ</h2>
-    <p class="card">Ключ — это файл со всеми твоими данными. Отправь его себе в «Избранное» в Telegram или сохрани в «Файлы». Сделай это после пересдачи SRS и перед трипом.</p>
+    <h2>Ключ: твоя страховка</h2>
+    <p class="hint">Файл со всеми твоими данными. Сохрани его после пересдачи SRS и перед трипом: в «Избранное» Telegram или в «Файлы».</p>
     <div class="actions">
       <button class="btn main" id="share" type="button">Сохранить ключ</button>
       <button class="btn" id="copy" type="button">Скопировать ключ текстом</button>
@@ -133,8 +151,8 @@ textarea.fbt { word-break: normal; font-size: 15px; min-height: 84px; margin-top
     </div>
   </section>
 
-  <section class="sec" id="restore">
-    <h2>Восстановить</h2>
+  <details class="fold" id="restore">
+    <summary><b>Восстановить из ключа</b><span>Новый телефон или другой браузер</span></summary>
     <p class="card">Новый телефон, другой браузер или почистил историю? Открой сохранённый файл ключа или вставь ключ текстом.</p>
     <div class="actions">
       <label class="btn file"><input type="file" id="file" accept=".json,.txt,application/json,text/plain">Открыть файл ключа</label>
@@ -143,10 +161,10 @@ textarea.fbt { word-break: normal; font-size: 15px; min-height: 84px; margin-top
     <textarea id="code" placeholder="ESS1.…" autocomplete="off" spellcheck="false"></textarea>
     <div class="actions"><button class="btn" id="check" type="button">Проверить ключ</button></div>
     <div id="preview" aria-live="polite"></div>
-  </section>
+  </details>
 
-  <section class="sec" id="feedback">
-    <h2>Отзыв о бете</h2>
+  <details class="fold" id="feedback">
+    <summary><b>Отзыв о бете</b><span>Пара слов Алексу: что полезно, что мешает</span></summary>
     <p class="card">Ответь на что хочешь, всё необязательно. Текст никуда не отправляется сам: кнопка скопирует его и откроет Telegram Алекса, останется вставить.</p>
     <div class="fb">
       <p class="fbq" id="fbRateL">Насколько понятно, что делать каждый день?</p>
@@ -167,39 +185,36 @@ textarea.fbt { word-break: normal; font-size: 15px; min-height: 84px; margin-top
       <button class="btn" id="fbCopy" type="button">Только скопировать</button>
       <span class="tip" id="fbTip" aria-live="polite"></span>
     </div>
-  </section>
+  </details>
 
-  <section class="sec" id="wipe">
-    <h2>Удалить данные</h2>
-    <p class="card">Сотрёт с этого устройства замеры SRS, план, журнал тренировок и историю трипов. На других устройствах и в сохранённом ключе данные останутся. Если хочешь вернуться позже, сначала сохрани ключ.</p>
-    <div class="actions"><button class="btn" id="wipeAsk" type="button">Удалить мои данные с устройства</button></div>
-    <div id="wipeBox" aria-live="polite"></div>
-  </section>
-
-  <section class="sec">
-    <h2>Чтобы данные не терялись</h2>
+  <details class="fold" id="keep">
+    <summary><b>Как не потерять данные</b><span>Один браузер, иконка на экране «Домой», ключ</span></summary>
     <ol class="steps">
       <li>Открывай страницы проекта всегда в одном браузере, лучше в Safari. У Telegram и Instagram встроенный браузер со своей памятью.</li>
       <li>Иконка сайта на экране «Домой» на iPhone хранит данные отдельно от Safari. Выбери что-то одно, лучше иконку. Если данные уже есть в Safari, перенеси их ключом.</li>
       <li>Сохраняй ключ после каждой пересдачи SRS и перед вылетом.</li>
     </ol>
     <div class="card inst-card"><h3>Как поставить иконку на экран «Домой»</h3><div data-install class="inst"></div></div>
-  </section>
+  </details>
 
-  <div class="links">
-    <a class="btn main" href="../trips-planner/">Открыть план</a>
-    <a class="btn" href="../srs/">Пройти SRS</a>
-    <a class="btn" href="../library/">Библиотека упражнений</a>
-  </div>
+  <details class="fold" id="wipe">
+    <summary><b>Удалить данные</b><span>Стереть всё с этого устройства</span></summary>
+    <p class="card">Сотрёт с этого устройства замеры SRS, план, журнал тренировок и историю трипов. На других устройствах и в сохранённом ключе данные останутся. Если хочешь вернуться позже, сначала сохрани ключ.</p>
+    <div class="actions"><button class="btn" id="wipeAsk" type="button">Удалить мои данные с устройства</button></div>
+    <div id="wipeBox" aria-live="polite"></div>
+  </details>
 
-  <footer>Eat-Sleep-Surf. Данные не уходят с устройства: ключ создаётся и читается прямо в браузере. Это самопроверка и ориентир, а не диагностика. <a href="../privacy/">Данные и приватность</a> · <a href="https://t.me/alexeyt3" target="_blank" rel="noopener">Написать Алексу в Telegram</a></footer>
+
+
+
+  <footer>Eat-Sleep-Surf. Самопроверка, а не диагностика. <a href="../privacy/">Данные и приватность</a> · <a href="https://t.me/alexeyt3" target="_blank" rel="noopener">Написать Алексу</a></footer>
 </div>
 
 <script>
 (function () {
 var KEYS_PREFIX = "ess-", SKIP = { "ess-trip-demo-v1": 1 };
 var ZONES = [["shoulders", "Плечи и грудной отдел"], ["hips", "ТБС"], ["core", "Кор"], ["balance", "Баланс"], ["strength", "Сила"]];
-var MODS = [["М1", "М1 · база", "core"], ["М2", "М2 · гребля", "shoulders"], ["М3L", "М3 · тейк-оф", null], ["М4", "М4 · баланс", "balance"]];
+var MODS = [["М1", "Общая база", "core"], ["М2", "Гребля", "shoulders"], ["М3L", "Тейк-оф · лонгборд", null], ["М4", "Баланс", "balance"]];
 var E = 1e-9;
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
@@ -251,8 +266,17 @@ function renderBrowser() {
 function summaryHtml(d, compact) {
   var t = d.trip, h = "";
   if (d.keys === 0) return '<div class="card"><h3>На этом устройстве пока пусто</h3><p>Пройди Surf-Ready Score и построй план, или восстанови данные ключом ниже.</p></div>';
-  h += '<div class="card"><p class="muted small">SRS сейчас' + (d.zAt ? ' · ' + esc(fmtTs(d.zAt)) : '') + '</p><p class="big">' + (d.srs === null ? "–" : n1(d.srs)) + ' <small>/ 10</small></p>';
   if (!compact) {
+    var trip0 = parseD(t.trip), td0 = new Date(); td0.setHours(0, 0, 0, 0);
+    var left0 = trip0 ? Math.round((trip0 - td0) / 86400000) : null;
+    var mon0 = new Date(td0); mon0.setDate(mon0.getDate() - ((mon0.getDay() + 6) % 7));
+    var mi0 = mon0.getFullYear() + "-" + String(mon0.getMonth() + 1).padStart(2, "0") + "-" + String(mon0.getDate()).padStart(2, "0");
+    var wk0 = d.workouts.filter(function (w) { return w.date >= mi0; }).length;
+    h += '<div class="now-card"><div class="nc-row"><div><div class="nc-label">SRS' + (d.zAt ? ' · ' + esc(fmtTs(d.zAt)) : '') + '</div><div class="nc-big">' + (d.srs === null ? "–" : n1(d.srs)) + '<small> / 10</small></div></div>' +
+      '<a class="nc-btn" href="../trips-planner/">Мой план</a></div>' +
+      '<div class="nc-tags"><span class="nc-tag">' + (left0 === null ? "Трип пока не запланирован" : left0 > 0 ? "До вылета " + left0 + " дн." : left0 === 0 ? "Вылет сегодня" : "Трип позади") + '</span>' +
+      '<span class="nc-tag">' + Math.min(wk0, 3) + ' из 3 на этой неделе</span><span class="nc-tag">Тренировок: ' + d.workouts.length + '</span></div></div>';
+    h += '<div class="card">';
     var min = Math.min.apply(null, ZONES.map(function (q) { return d.z[q[0]] === null ? 9 : d.z[q[0]]; }));
     h += '<div class="zones">' + ZONES.map(function (q) {
       var v = d.z[q[0]]; return '<div class="zrow' + (v !== null && Math.abs(v - min) < E ? ' low' : '') + '"><span>' + esc(q[1]) + '</span><span class="tr"><i style="width:' + (v === null ? 0 : v / 2 * 100) + '%"></i></span><span class="zv">' + (v === null ? "–" : n1(v)) + '</span></div>';
@@ -265,22 +289,22 @@ function summaryHtml(d, compact) {
   var monIso = mon.getFullYear() + "-" + String(mon.getMonth() + 1).padStart(2, "0") + "-" + String(mon.getDate()).padStart(2, "0");
   var week = d.workouts.filter(function (w) { return w.date >= monIso; }).length;
   var lastW = d.workouts[d.workouts.length - 1];
-  h += '<div class="facts">';
-  h += '<div class="fact"><b>' + (trip ? esc(fmt(trip)) : "–") + '</b><span>' + (left === null ? "Дата вылета не указана" : left > 0 ? "вылет, через " + left + " дн." : left === 0 ? "вылет сегодня" : "трип идёт или позади") + '</span></div>';
-  h += '<div class="fact"><b>' + d.workouts.length + '</b><span>отмечено тренировок' + (lastW ? ', последняя ' + esc(fmt(parseD(lastW.date))) : '') + '</span></div>';
-  h += '<div class="fact"><b>' + Math.min(week, 3) + ' из 3' + (week > 3 ? ' +' + (week - 3) : '') + '</b><span>на этой неделе</span></div>';
-  h += '<div class="fact"><b>' + d.cycles.length + '</b><span>трипов в истории</span></div>';
-  if (d.diaryDays) h += '<div class="fact"><b>' + d.diaryDays + '</b><span>записи в дневнике Ocean resident</span></div>';
-  h += '</div>';
-  if (compact) return h;
+  if (!compact) { var hist = ""; }
+  if (compact) h += '<div class="facts">';
+  if (compact) h += '<div class="fact"><b>' + (trip ? esc(fmt(trip)) : "–") + '</b><span>' + (left === null ? "Дата вылета не указана" : left > 0 ? "вылет, через " + left + " дн." : left === 0 ? "вылет сегодня" : "трип идёт или позади") + '</span></div>';
+  if (compact) h += '<div class="fact"><b>' + d.workouts.length + '</b><span>отмечено тренировок' + (lastW ? ', последняя ' + esc(fmt(parseD(lastW.date))) : '') + '</span></div>';
+  if (compact) h += '<div class="fact"><b>' + Math.min(week, 3) + ' из 3' + (week > 3 ? ' +' + (week - 3) : '') + '</b><span>на этой неделе</span></div>';
+  if (compact) h += '<div class="fact"><b>' + d.cycles.length + '</b><span>трипов в истории</span></div>';
+  if (compact && d.diaryDays) h += '<div class="fact"><b>' + d.diaryDays + '</b><span>записи в дневнике Ocean resident</span></div>';
+  if (compact) { h += '</div>'; return h; }
   /* ступени модулей: ручная ступень из планировщика или стартовая по зонам */
   var over = t.over || {}, z = d.z;
   var m3 = z.hips === null || z.strength === null ? null : (z.hips + z.strength) / 2;
-  h += '<div class="card"><h3>Ступени модулей</h3><table><tr><th>Модуль</th><th>Сейчас</th></tr>' + MODS.map(function (m) {
+  h += '<details class="fold" id="levels"><summary><b>Уровни модулей и история SRS</b><span>Где ты сейчас в каждом модуле</span></summary><div class="card"><table><tr><th>Модуль</th><th>Сейчас</th></tr>' + MODS.map(function (m) {
     var auto = step(m[2] ? z[m[2]] : m3), o = over[m[0]];
     var val = o === "closed" ? "не открыт" : o || auto || "–";
     return '<tr><td>' + esc(m[1]) + '</td><td>' + esc(val) + (o && o !== "closed" ? ' <span class="muted small">вручную</span>' : '') + '</td></tr>';
-  }).join("") + (over["М3S"] && over["М3S"] !== "closed" ? '<tr><td>М3 · шортборд</td><td>' + esc(over["М3S"]) + '</td></tr>' : '') + '</table></div>';
+  }).join("") + (over["М3S"] && over["М3S"] !== "closed" ? '<tr><td>Тейк-оф · шортборд</td><td>' + esc(over["М3S"]) + '</td></tr>' : '') + '</table></div>';
   /* история SRS: стартовый, предыдущий, текущий */
   var rows = [];
   if (t.baseZ && t.baseZ.z) rows.push(["Стартовый", t.baseZ.at, t.baseZ.z]);
@@ -291,6 +315,7 @@ function summaryHtml(d, compact) {
       ZONES.map(function (q) { return '<tr><td>' + esc(q[1]) + '</td>' + rows.map(function (r) { var v = sc(r[2][q[0]]); return '<td>' + (v === null ? "–" : n1(v)) + '</td>'; }).join("") + '</tr>'; }).join("") +
       '<tr><td><b>SRS</b></td>' + rows.map(function (r) { var s = 0, ok = true; ZONES.forEach(function (q) { var v = sc(r[2][q[0]]); if (v === null) ok = false; else s += v; }); return '<td><b>' + (ok ? n1(s) : "–") + '</b></td>'; }).join("") + '</tr></table></div>';
   }
+  h += '</details>';
   if (t.red) h += '<div class="card warn"><h3>Красный флаг в SRS</h3><p>Обсуди старт со специалистом. План доступен, но это самопроверка, не диагностика.</p></div>';
   return h;
 }
@@ -446,6 +471,8 @@ $("fbSend").onclick = function () {
 
 renderBrowser();
 renderSummary();
+function openHash() { var id = location.hash.slice(1), el = id && document.getElementById(id); if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView({ block: "start" }); } }
+window.addEventListener("hashchange", openHash); openHash();
 })();
 </script>
 <script src="../install.js"></script>
