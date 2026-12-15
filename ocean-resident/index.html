@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/surf-ready-score/manifest.webmanifest">
+<title>Ocean resident · планировщик</title>
+<meta name="claude:search" content="Черновой планировщик недели серфера, живущего у океана: режимы ожидания, праймера, свелл-дней и восстановления, сессии на суше со слотами упражнений и журнал времени в воде. Светлая страница с тёмной карточкой «сегодня» и полосой дней.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тренер рядом, коротко. IDEA: доска прогноза у серф-шопа — сегодня крупно, дни полосой.
+   PICTURE: тёмная карточка «сегодня» с режимом. COLOUR: молочный фон, тёмно-зелёный, манго-акцент, шалфей.
+   TYPE: Manrope заголовки, Onest текст. LAYOUT: одна колонка до 600px. */
+:root{color-scheme:light;--bg:#FBF9F0;--ink:#17302A;--mut:#5b6d66;--mango:#FFA51F;--sage:#D2EDE0;--sg2:#3E9B72;--line:#e4e0d2;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,system-ui,sans-serif;margin:0;line-height:1.1}
+.wrap{max-width:600px;margin:0 auto;padding:18px 16px 60px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+.btn{background:var(--mango);border-color:var(--mango);color:#17302A;font-weight:600}
+.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px}
+.top h1{font-size:26px}.draft{font-size:12px;background:var(--sage);padding:3px 8px;border-radius:99px;white-space:nowrap}
+.now{background:var(--ink);color:#FBF9F0;border-radius:20px;padding:20px}
+.now .lbl{font-size:13px;opacity:.75}.now h2{font-size:34px;margin:4px 0 6px}
+.now .mode{display:inline-block;background:var(--mango);color:var(--ink);font-weight:700;font-size:13px;padding:3px 10px;border-radius:99px}
+.warn{background:#fff3df;color:#5a3a00;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+.tip{background:#1f4338;color:#D2EDE0;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+.now .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.now .acts button{background:transparent;color:#FBF9F0;border-color:#4a6a60}
+.now .acts .btn{background:var(--mango);color:var(--ink);border-color:var(--mango)}
+.now .hint{font-size:12px;opacity:.7;margin-top:6px}
+.exp{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;font-size:14px}
+.exp button{min-height:36px;padding:0 10px;font-size:14px;background:transparent;color:#FBF9F0;border-color:#4a6a60}
+.exp button.on{background:var(--sage);color:var(--ink);border-color:var(--sage)}
+.essbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}.esslogo{display:block;line-height:0}.esslogo img{height:18px;width:auto}.essme{width:40px;height:40px;border-radius:50%;border:1.5px solid #17302A;display:grid;place-items:center;color:#17302A;text-decoration:none;flex:none}.essme:hover{background:#D2EDE0}.esslogo:focus-visible,.essme:focus-visible{outline:2px solid #17302A;outline-offset:3px;border-radius:999px}
+</style>
+<div class="essbar"><a class="esslogo" href="../home/" aria-label="eat sleep surf, на главную"><img src="../logo/logo-line.svg" alt="eat sleep surf"></a><a class="essme" href="../cabinet/" aria-label="Мой кабинет" title="Мой кабинет"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.8 7.2-4.8s5.9 1.6 7.2 4.8"/></svg></a></div>
+<header class="top"><h1>Моя неделя у океана</h1><span class="draft">черновик</span></header>
+<section class="now" id="now"></section>
+
+<style>
+.days{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:16px 0 4px}
+.d{text-align:center;font-size:11px;color:var(--mut)}
+.d b{display:block;height:30px;border-radius:8px;margin-bottom:3px;background:var(--line);position:relative}
+.d.today{color:var(--ink);font-weight:700}.d.today b{outline:2px solid var(--ink);outline-offset:1px}
+.d b i{position:absolute;left:0;right:0;bottom:3px;font-style:normal;font-size:10px;color:var(--ink)}
+.m-wait{background:#ece8da!important}.m-mid{background:#bfe3ee!important}.m-swell{background:var(--mango)!important}.m-post{background:var(--sage)!important}.m-primer,.m-due{background:#ffd89a!important}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+</style>
+<section aria-label="Дни"><div class="days" id="days"></div>
+<div class="legend"><span style="--c:#ece8da">1 ожидание</span><span style="--c:#bfe3ee">2 средняя</span><span style="--c:#ffd89a">праймер</span><span style="--c:var(--mango)">3 свелл</span><span style="--c:var(--sage)">после свелла</span></div></section>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:16px}
+.card h3{font-size:20px;margin-bottom:4px}
+.slot{border-top:1px solid var(--line);padding:12px 0}
+.slot:first-of-type{border-top:0}
+.slot .nm{font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.slot .nm em{font-style:normal;font-size:12px;color:var(--mut);font-weight:400;white-space:nowrap}
+.slot .q{font-size:14px;color:var(--mut);margin:3px 0 8px}
+.slot input{width:100%;font:16px Onest,sans-serif;padding:10px 12px;border:1px dashed #c9c3ae;border-radius:10px;background:var(--bg);color:var(--ink)}
+.slot input:not(:placeholder-shown){border-style:solid;border-color:var(--sg2);background:#fff}
+.done{display:flex;gap:8px;margin-top:8px}
+.sec{font:700 14px Manrope,system-ui,sans-serif;margin:16px 0 0;padding-top:12px;border-top:2px solid var(--sage);text-transform:uppercase;letter-spacing:.04em;color:var(--sg2)}
+.note{margin:12px 0 0}
+.slot.skip{opacity:.55}.skipn{background:#fff3df;color:#5a3a00;border-radius:8px;padding:6px 10px;font-size:13px;margin:0 0 8px}
+.q2{margin-top:14px;font-weight:600}
+.scale{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:8px}
+.scale button{min-height:40px;padding:0}
+.scale button.on{background:var(--mango);border-color:var(--mango);font-weight:700}
+</style>
+<style>#warm{background:var(--sage);border-color:var(--sage)}.wtog{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:transparent;border:0;padding:0;min-height:48px;font-size:20px}.wtog b{display:block;font:700 20px Manrope,system-ui,sans-serif}.wtog .mut{font-size:14px}#warm .slot input:not(:placeholder-shown){background:#fff}#warm .slot{border-color:#b9d9c9}</style>
+<style>.srsn{background:#ffe9c4;border-radius:8px;padding:5px 10px;font-size:13px;margin:0 0 8px}#srs .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#srs button.on{background:var(--mango);border-color:var(--mango);font-weight:700}.var{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.vn{font-weight:600}.vl{margin:4px 0 0;font-size:14px}.vl b{color:var(--mut);font-weight:600}details.oth{margin:8px 0 0;background:transparent;border:0;padding:0}details.oth summary{min-height:36px;font-size:14px;color:var(--mut);font-weight:500}details.oth ul{margin:0;padding-left:20px;font-size:14px;color:var(--mut)}#week .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.dots{font-size:18px;letter-spacing:4px;color:var(--sg2)}#week.dl{background:#fff3df;border-color:#f3d9a8}</style>
+<section class="card" id="week"></section>
+<section class="card" id="srs"></section>
+<section class="card" id="warm"></section>
+<section class="card" id="sess"></section>
+
+<style>
+.water .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.water .row button{min-height:40px}
+.wlist{font-size:14px;margin-top:8px}
+.wlist span{display:inline-block;background:var(--sage);border-radius:99px;padding:3px 10px;margin:0 4px 4px 0}
+.wlist button{min-height:28px;padding:0 6px;border:0;background:none;color:var(--mut)}
+.stat{display:flex;gap:16px;margin-top:10px;font-size:14px}.stat b{font-family:Manrope,system-ui,sans-serif;font-size:22px;display:block}
+</style>
+<style>.fs{display:grid;grid-template-columns:1fr 90px 90px;gap:8px;margin-top:8px}.fs label{font-size:13px;color:var(--mut)}.fs select,.fs input{width:100%;font:16px Onest,sans-serif;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}.vd{margin-top:12px;border-radius:12px;padding:10px 12px;font-size:14px;background:var(--bg)}.vd.g{background:#d7f0e0}.vd.y{background:#fff3df}.vd.r{background:#fde0dc}@media(max-width:420px){.fs{grid-template-columns:1fr 1fr}.fs label:first-child{grid-column:1/-1}}</style>
+<section class="card" id="first" hidden></section>
+<section class="card water" id="water"></section>
+<section class="card" id="check"></section>
+
+<style>
+details{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 16px}
+summary{min-height:52px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+details[open]{padding-bottom:16px}
+textarea{width:100%;height:140px;font:13px ui-monospace,monospace;border-radius:10px;border:1px solid var(--line);padding:8px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+</style>
+<details id="dev"><summary>Тест: перемотка дней и пример</summary>
+<p class="mut">Чтобы поковырять логику: сдвигай «сегодня» и смотри, как меняется режим.</p>
+<div class="tools"><button id="dm">− день</button><button id="dp">+ день</button><button id="d0">Сегодня</button></div>
+<p class="mut" id="dinfo"></p>
+<div class="tools"><button id="demo">Загрузить пример: моя неделя 26.11–11.12</button><button id="reset">Очистить всё</button></div>
+</details>
+<details><summary>Библиотека: экспорт</summary>
+<p class="mut">Всё, что вписано в слоты. Скопируй и пришли мне, я зашью в планировщик.</p>
+<div class="tools"><button id="cp">Скопировать</button></div>
+<textarea id="lib" readonly></textarea>
+</details>
+<p class="mut" style="margin-top:20px">Самопроверка, а не диагностика. При боли — к специалисту.</p>
+</div>
+
+<script>
+{
+const KEY='ess-ocean-v1';
+/* ПАРАМЕТРЫ ЛОГИКИ (проектные эвристики от 11.12, проверять на пользователях) */
+const POST_DAYS=2;      // дней «после свелла»
+const DRY_MIN=45;       // день «без воды»: меньше этого, мин
+const DRY_DAYS=3;       // сколько таких дней подряд делают первую сессию «входной»
+const HEAVY_STOP=2;     // тяжёлые ноги и прыжки не позже чем за столько дней до свелла
+const LOAD_X=1.5;       // вода за 7 дней больше нормы в стольких раз — предупреждение
+const LOAD_MIN=120;     // норма меньше этого (мин/нед) — сравнение не имеет смысла
+const LONG_DAY=180;     // мин в воде за день в свелл — предупреждение
+const SHOULDER_DAY=4;   // с какого дня свелла подряд предупреждаем про плечи
+const SH_MIN=3;         // плечо «болит»: отметка не ниже этой (из 10) — ПРОЕКТНОЕ ДОПУЩЕНИЕ
+const SH_DAYS=3;        // столько дней подряд (≈ больше 48 ч) — предупреждение и пропуск верхней тяги
+const UPPER=['pull','push'];
+const BLOCK=3;          // рабочих недель подряд до плановой разгрузки
+const MIN_SESS=2;       // столько сессий (сила / тейк-офф / мощность) за календарную неделю, чтобы неделя засчиталась
+const RESERVE=['3 повтора','2 повтора','1–2 повтора'];  // запас повторов по неделям блока
+/* СЛОТЫ ФУЛБАДИ: общий скелет сессий. Ключи совпадают с библиотекой упражнений (отдельная страница). */
+const SL={
+ mfr:['МФР','Где ткани «зажаты» перед нагрузкой? Только разминка, не восстановление.'],
+ knee:['Колено-доминантный','Может ли он мощно встать из приседа или выпада под весом, держа колено и таз над стопой?'],
+ hip:['Тазобедренный','Держат ли ягодицы и бёдра сзади корпус в наклоне, как в компрессии на повороте?'],
+ pull:['Тяга','Сильна ли тяга лопатками и держит ли корпус антиротацию, как в гребке?'],
+ push:['Жим','Хватает ли силы вытолкнуть корпус вверх в поп-апе, не теряя положение корпуса?'],
+ trunk:['Корпус и антиротация','Держит ли корпус положение, когда нагрузка тянет в сторону или скручивает?'],
+ elastic:['Упругость (плиометрика)','Может ли резко оттолкнуться и мягко приземлиться без потери качества?'],
+ rot:['Ротационная мощность','Передаёт ли силу от ног через корпус в поворот?'],
+ er:['Наружные ротаторы','Держат ли наружные ротаторы плечо против внутренних после дней гребли? (Лопатка и трапеции уже закрыты в Trips resident.)'],
+ to:['Тейк-офф','Насколько быстро и точно он встаёт в стойку, приземляясь в одну точку?'],
+ bal:['Баланс','Держит ли равновесие, когда опора внезапно уходит или меняется?'],
+ spr:['Спринты гребли','Может ли выдать максимальный гребок и повторить после полного отдыха?'],
+ pails:['PAILs/RAILs','Где не хватает активной амплитуды для стойки и гребли (ТБС, грудной отдел)?']};
+const sl=(k,dose)=>[k,SL[k][0],dose,SL[k][1]];
+/* БИБЛИОТЕКА УПРАЖНЕНИЙ (из страницы «Библиотека упражнений»). d — дозировки по сессиям (S сила, P мощность, T навык). Пока пусто: приходят из таблицы дозировок. Если в слоте есть хоть одна доза, вариант без дозы для сессии в ней не используется. */
+const LIBV={"knee":[{"ex":"болгарский выпад","cue":"глубокая амплитуда, наклон голени параллельны с телом","stop":"боль в колене - не правильная техника","easy":"вес меньше","note":"гантели, одна в противоположной опорной","d":{"S":"3×8–10 на сторону, вес по запасу повторов (по неделе блока)","P":"3х7 на сторону, вес лёгкий. эксцентрика - 5 с вниз быстрый подьем.","T":"2×6 на сторону, без веса или лёгкий (запас 4+ повтора), без усталости"}},{"ex":"выпад с отшагиванием назад, слайдер","cue":"как в варианте A","easy":"вес меньше","note":"гантели, одна в противоположной","d":{"S":"3×8–10 на сторону, вес по запасу повторов (по неделе блока)","P":"3х7 на сторону, вес лёгкий. эксцентрика - 5 с вниз быстрый подьем.","T":"2×6 на сторону, без веса или лёгкий (запас 4+ повтора), без усталости"}},{"ex":"выпад в сторону с гантелью вперед, ноги широко","cue":"стопа прямой ноги может уходить на пятку, глубина","stop":"сильная тянущая боль в тазу или пахе","easy":"вес меньше, амплитуда меньше","note":"гантель, медбол, гиря","d":{"S":"3х16 сумма, вес в руках 10% от твоего веса","P":"3х12 сумма, вес 5% от твоего веса, эксцентрика медленно вниз","T":"2×10 сумма, без веса или лёгкий (запас 4+ повтора), без усталости"}},{"ex":"степ ап","cue":"нет отталкивания нижней ногой или оно минимально. вес на нижнюю ногу не переносим полностью","easy":"вес меньше, тумбу меньше","note":"гантели, одна","d":{"S":"3×13–16 сумма, вес по запасу повторов (по неделе блока)","P":"3х12 сумма, вес лёгкий. эксцентрика - 5 с вниз быстрый подьем.","T":"2×10 сумма, без веса или лёгкий (запас 4+ повтора), без усталости"}},{"ex":"статический широкий выпад","cue":"ноги на максимальной ширине","stop":"тяжело, поясница","easy":"вес меньше","note":"гантели. одна в противоположной","d":{"S":"3×8–10 на сторону, вес по запасу повторов (по неделе блока)","P":"3х7 на сторону, вес лёгкий. эксцентрика - 5 с вниз быстрый подьем.","T":"2×6 на сторону, без веса или лёгкий (запас 4+ повтора), без усталости"}},{"ex":"присед с весом","note":"гантель внизу или наверху, реже штанга","d":{"S":"4×6–8, вес по запасу повторов (по неделе блока)","P":"4х6 вес лёгкий. эксцентрика - 5 с вниз быстрый подьем.","T":"2×8, вес лёгкий (запас 4+ повтора), без усталости"}}],"hip":[{"ex":"румынская на одной","cue":"прямая спина, опоры на задней меньше","stop":"поясница","easy":"вес меньше","note":"гантель","d":{"S":"3×8–10 на сторону, вес по запасу повторов (по неделе блока)","P":"3х7 на сторону, вес лёгкий. эксцентрика - 5 с вниз быстрый подьем.","T":"2×6 на сторону, разминочный вес (запас 4+ повтора), без усталости"}},{"ex":"ласточка","cue":"спина прямая, нога на весу прямая","stop":"поясница","easy":"вес меньше","note":"гантель","d":{"S":"3×8–10 на сторону, вес по запасу повторов (по неделе блока)","P":"3х7 на сторону, вес лёгкий. эксцентрика - 5 с вниз быстрый подьем.","T":"2×6 на сторону, разминочный вес (запас 4+ повтора), без усталости"}},{"ex":"ягодичный мост на одной ноге","cue":"колено тянется вперед, от копчика до шеи одна прямая линия","stop":"поясница","easy":"вес меньше","note":"гантель, любое утяжеление","d":{"S":"3×8–10 на сторону, вес по запасу повторов (по неделе блока)","P":"3х7 на сторону, вес лёгкий. эксцентрика - 5 с вниз быстрый подьем.","T":"2×6 на сторону, разминочный вес (запас 4+ повтора), без усталости"}}],"pull":[{"ex":"подтягивания","cue":"анатомическое узкое положение рук","easy":"с резинкой","d":{"S":"5х10","P":"5х5 медленно вниз","T":"3×3, без отказа (запас 3+ повтора)"}},{"ex":"тяга горизонтальная одной рукой или в наклоне","cue":"тяга одной рукой с минимальной ротацией","easy":"вес","note":"блок или гантель","d":{"S":"3×8–10 на сторону, вес по запасу повторов (по неделе блока)","P":"3х7 на сторону, вес лёгкий. эксцентрика - 5 с вниз быстрый подьем.","T":"2×6 на сторону, вес лёгкий (запас 4+ повтора), без усталости"}},{"ex":"тяга верхнего блока","cue":"тяга до ключицы","stop":"вес","easy":"вес","d":{"S":"3×8–10, вес по запасу повторов (по неделе блока)","P":"3×7, вес лёгкий. эксцентрика - 5 с на возврат, быстро к себе.","T":"2×8, вес лёгкий (запас 4+ повтора), без усталости"}},{"ex":"Т-тяга или тяга штанги","cue":"спина","stop":"вес","easy":"вес","note":"Т-блок или штанга","d":{"S":"3×8–10, вес по запасу повторов (по неделе блока)","P":"3×7, вес лёгкий. эксцентрика - 5 с на возврат, быстро к себе.","T":"2×8, вес лёгкий (запас 4+ повтора), без усталости"}},{"ex":"классическая становая тяга","d":{"S":"4×6–8, вес по запасу повторов (по неделе блока)","P":"4х6 вес лёгкий. эксцентрика - 5 с вниз быстрый подьем.","T":"2×5, лёгкая штанга (запас 4+ повтора), без усталости"}}],"push":[{"ex":"жим гантелей поочередно","cue":"одна рука прямая, чередование","stop":"плечо","easy":"вес","note":"гантели","d":{"S":"3×10–12 сумма, вес по запасу повторов (по неделе блока)","P":"3х10 сумма, эксцентрика 5 с вниз, быстро вверх","T":"2×10 сумма, вес лёгкий (запас 4+ повтора), без усталости"}},{"ex":"жим штанги в наклоне","stop":"вес","easy":"вес","note":"штанга или гантели","d":{"S":"3×5–6, вес по запасу повторов (по неделе блока)","P":"3х8 эксцентрика","T":"2×8, вес лёгкий (запас 4+ повтора), без усталости"}},{"ex":"лэндмайн или лэндмайн с тягой","cue":"упор в колено, ротация при жиме","stop":"плечо, шея","easy":"вес","note":"штанга с упором","d":{"S":"3×8–10 на сторону, вес по запасу повторов (по неделе блока)","P":"3х7 на сторону, вес лёгкий. эксцентрика - 5 с вниз быстрый подьем.","T":"2×6 на сторону, вес лёгкий (запас 4+ повтора), без усталости"}},{"ex":"взрывные отжимания","cue":"5+5","stop":"плечо","easy":"количество","note":"пол","d":{"P":"3х5+5"}}],"trunk":[{"ex":"паллоф","d":{"S":"3×8 на сторону + полуприсед на выставленную ногу (Trips resident, Pallof press, ступень P1)"}},{"ex":"фермерская проходка с одной рукой","d":{"S":"4х30м на сторону","T":"4х30м на сторону"}},{"ex":"копенгагенская планка","d":{"S":"3х30 с на сторону","T":"3х30 с на сторону"}},{"ex":"боковая планка с ногами на высоте","d":{"S":"3х30 с на сторону","T":"3х30 с на сторону"}},{"ex":"боковое удержание на гиперэкстензии","d":{"S":"3х30 с на сторону","T":"3х30 с на сторону"}}],"elastic":[{"ex":"запрыгивания на тумбу","d":{"S":"3×6, умеренная высота","P":"3×5, максимум скорости, полный отдых"}},{"ex":"прыжки через барьеры, с высоким подтягиванием","d":{"S":"3×6 с подскоком","P":"3×5 без подскока, полный отдых"}},{"ex":"боковые прыжки на одной 2+1","d":{"S":"3х4 на сторону","P":"3х4 на сторону"}},{"ex":"спрыгивания вниз с выпрыгиванием после","d":{"S":"2×5, начинать с высоты 20–30 см","P":"3×5, начинать с высоты 20–30 см, полный отдых"}}],"rot":[{"ex":"броски медбола в стену","d":{"P":"4х10 на сторону"}},{"ex":"ротация с эспандером","d":{"P":"4х10 на сторону"}},{"ex":"ротация с эспандером через приставной шаг","d":{"P":"4х10 на сторону"}},{"ex":"бросок медбола с прыжком в сторону","d":{"P":"4х10 на сторону"}}],"er":[{"ex":"наружная ротация на полу лицом вниз локти в опоре","d":{"S":"3х15","T":"3х15"}},{"ex":"наружная ротация стоя с эспандером","d":{"S":"3х15","T":"3х15"}},{"ex":"y t w raises","d":{"S":"3×10 на положение, пауза 2 с вверху (Trips resident, Rib Stack Raises, ступень P1)","T":"3×10 на положение, без рывка (Trips resident, Rib Stack Raises, ступень Base)"}}]};
+/* слоты навыка берутся из Trips resident */
+/* SRS подкрашивает акценты: приоритетная зона (самый низкий балл) → +1 подход в её слотах. Только подсказка, ничего не блокирует. */
+const ZONES={shoulders:{n:'Плечи и грудной отдел',slots:['er','pull']},hips:{n:'ТБС',slots:['hip','pails']},core:{n:'Кор',slots:['trunk','rot']},balance:{n:'Баланс',slots:['bal','elastic']},strength:{n:'Сила',slots:['knee','push']}};
+const REF={to:'Из Trips resident: модуль тейк-оффа, выбор по доске.',bal:'Из Trips resident: модуль баланса, выбор по доске.',spr:'Из Trips resident: модуль гребли, выбор по доске.',pails:'Из Trips resident: PAILs/RAILs, выбор по доске.'};
+const cap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
+const vlist=k=>(LIBV[k]||[]).filter(v=>v.ex);
+/* вариант слота чередуется по сессиям: сколько раз до дня d уже была сделана сессия с этим слотом */
+function elig(k,sid){const vs=vlist(k),X={legsS:'S',legsP:'P',take:'T'}[sid],has=vs.some(v=>v.d&&Object.keys(v.d).length);return has&&X?vs.filter(v=>v.d&&v.d[X]):vs}
+function varIdx(k,d,sid,n){n=n||vlist(k).length;if(!n)return 0;let c=0;
+ Object.keys(S.done).forEach(x=>{if(x<d&&S.done[x]===sid&&SESS[sid].slots.some(q=>q[0]===k))c++});return c%n}
+const SESS={
+ legsS:{t:'Сила',mode:'wait',heavy:1,sub:'Тяжёлый день, весь корпус. Лучше в начале флэта или после воды.',slots:[
+  sl('mfr','по желанию'),sl('knee','тяжело'),sl('hip','тяжело'),sl('pull','средне'),sl('push','средне'),sl('trunk','2 подхода'),sl('elastic','2–3 подхода, коротко'),sl('er','2 из 3 сессий')]},
+ take:{t:'Тейк-офф и баланс',mode:'wait',sub:'Навыковый день: техника и баланс, остальное в полсилы. Если не влезает в 45–55 минут, сначала убираем PAILs/RAILs.',slots:[
+  sl('mfr','по желанию'),sl('to','качество'),sl('bal','качество'),sl('spr','4–6 × 10–15 с'),sl('knee','средне'),sl('hip','средне'),sl('pull','средне'),sl('push','средне'),sl('pails','1–2 зоны'),sl('er','2 из 3 сессий')]},
+ legsP:{t:'Мощность',mode:'wait',heavy:1,sub:'Больше прыжков и бросков, меньше веса, быстрый темп.',slots:[
+  sl('mfr','по желанию'),sl('elastic','основной блок'),sl('knee','лёгко, быстро'),sl('hip','лёгко, быстро'),sl('rot','взрывно'),sl('pull','лёгко'),sl('push','лёгко'),sl('er','2 из 3 сессий')]},
+ primer:{t:'Праймер',mode:'primer',sub:'20 минут. Разбудить резкость, не устать. Ничего нового.',slots:[
+  ['pj','Прыжки','3 × 3','Чувствует ли он резкость отталкивания без усталости?'],
+  ['ppop','Взрывные поп-апы','3 × 3','Быстрый и чистый тейк-офф «на свежую»?'],
+  ['pspr','Спринты гребли','4–6 × 10 с','Контакт с максимальным гребком без нагрузки на выносливость.']]},
+ swell:{t:'Свелл-день',mode:'swell',sub:'Вода и есть тренировка. Утро: универсальная разминка перед водой (карточка выше). Дальше — коротко между сессиями и вечером.',slots:[
+  ['#','Между сессиями'],
+  ['btw','Повторная активация','коротко','Вернулись ли плечи и таз «в работу» перед следующим выходом, не уставая? (Если сессия одна, пропусти.)'],
+  ['#','Вечер · 10–15 минут'],
+  ['shld','Плечи и ротаторы','~5 мин','Готовы ли ротаторы и лопатка к сотням гребков завтра?'],
+  ['thor','Грудной отдел','~5 мин','Разгибается ли грудной отдел для гребли, не перекладывая работу на поясницу?'],
+  ['hip','Таз и бёдра','~5 мин','Свободны ли бёдра для поп-апа и низкой стойки, не нагружая поясницу?'],
+  ['!','Еда, вода, электролиты и сон в дни свелла — в разделах EAT и SLEEP курса, здесь не дублируем.']]},
+ post:{t:'После свелла',mode:'post',sub:'Два дня без тяжёлого. Затем «Первый рабочий подход» тем же весом, что до свелла, — оценка усталости.',slots:[
+  ['pails2','PAILs/RAILs','2–3 зоны','Вернулась ли амплитуда, которую забрали дни гребли?'],
+  ['tech','Техника тейк-оффа','лёгко','Сохраняется ли чистый паттерн без усилия?'],
+  ['move','Лёгкое движение','20 мин','Разогнать кровь без нагрузки: ходьба, плавание, велосипед.']]}
+};
+const ROT=['legsS','take','legsP'];
+/* универсальная разминка перед водой: 5–7 упражнений выбирает тренер, здесь слоты с вопросами */
+const WARM={t:'Разминка перед водой',sub:'Одна универсальная разминка на каждый выход в воду: 5–7 упражнений. После неё не остывай до входа в воду.',slots:[
+ ['mfr','МФР','по желанию','Где ткани «зажаты» перед водой? Только как разминка, не восстановление.'],
+ ['wu1','Общий разогрев','1–2 мин','Согрелось ли тело, поднялся ли пульс до лёгкого пота?'],
+ ['wu2','Грудной отдел','коротко','Разгибается ли грудной отдел для гребли?'],
+ ['wu3','Плечо и лопатка','коротко','Включились ли ротаторы и лопатка, без усталости?'],
+ ['wu4','Таз и бёдра','коротко','Свободны ли бёдра для поп-апа и низкой стойки?'],
+ ['wu5','Кор и ротация','коротко','Передаётся ли сила от ног через корпус?'],
+ ['wu6','Поп-ап','2–3 повтора','Чисто ли получается быстрый подъём из положения лёжа в стойку «на холодную»?'],
+ ['wu7','Гребковая разминка','нарастание','Готов ли гребок к полной мощности: плавно от лёгкого к быстрому?']]};
+const MODE={due:'Свелл ожидается сегодня',wait:'Ожидание',mid:'Средняя волна',primer:'Свелл завтра',swell:'Свелл',post:'После свелла'};
+let S;
+function blank(){return{srs:null,dl:{},energy:{},sets:{},expected:null,water:{},done:{},lib:{},rpe:{},shoulder:{},off:0}}
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ const b=blank();if(!s||typeof s!=='object')return b;
+ if(s.energy&&typeof s.energy==='object')Object.keys(s.energy).forEach(d=>{const v=+s.energy[d];if([1,2,3].includes(v))b.energy[d]=v});
+ if(Array.isArray(s.swells)){const real=ds(new Date());s.swells.forEach(x=>{if(!x||typeof x.start!=='string')return;const e=x.end||add(real,1);for(let d=x.start,n=0;d<e&&n<30;d=add(d,1),n++)b.energy[d]=3})} // перенос старых свеллов: каждый день = уровень 3
+ if(s.srs&&typeof s.srs==='object'&&typeof s.srs.zone==='string'&&ZONES[s.srs.zone])b.srs={zone:s.srs.zone,date:typeof s.srs.date==='string'?s.srs.date:''};
+ if(s.dl&&typeof s.dl==='object')Object.keys(s.dl).forEach(k=>{if(/^\d{4}-\d\d-\d\d$/.test(k)&&s.dl[k])b.dl[k]=true});
+ if(s.sets&&typeof s.sets==='object')Object.keys(s.sets).forEach(d=>{const v=s.sets[d];if(v&&typeof v.slot==='string'&&v.kg>=0&&Number.isInteger(+v.reps)&&v.reps>=0&&v.reps<=100)b.sets[d]={slot:v.slot,kg:+v.kg,reps:+v.reps}});
+ if(typeof s.expected==='string')b.expected=s.expected;
+ if(s.water&&typeof s.water==='object')b.water=s.water;
+ if(s.done&&typeof s.done==='object')b.done=s.done;
+ if(s.lib&&typeof s.lib==='object'){b.lib=s.lib;const mv={sq:'knee',hinge:'hip',plyoS:'elastic',plyo:'elastic',pull2:'pull'};Object.keys(mv).forEach(o=>{if(b.lib[o]&&!b.lib[mv[o]]){b.lib[mv[o]]=b.lib[o]}})} // старые ключи слотов → новые, ничего не теряем
+ ['rpe','shoulder'].forEach(k=>{if(s[k]&&typeof s[k]==='object')Object.keys(s[k]).forEach(d=>{const v=+s[k][d];if(Number.isInteger(v)&&v>=0&&v<=10)b[k][d]=v})});
+ return b}   // сдвиг дней (тест) при загрузке всегда сбрасывается
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const diff=(a,b)=>Math.round((pd(a)-pd(b))/864e5);
+const today=()=>add(ds(new Date()),S.off||0);
+const ru=s=>{const d=pd(s);return d.getDate()+' '+['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][d.getMonth()]};
+const wd=s=>['вс','пн','вт','ср','чт','пт','сб'][pd(s).getDay()];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wmin=d=>(S.water[d]||[]).reduce((a,b)=>a+b,0);
+/* ЭНЕРГИЯ ВОЛНЫ: 1 низкая (ожидание) · 2 средняя (обычная каталка) · 3 высокая (свелл-день). Клиент отмечает вручную. */
+const is3=d=>S.energy[d]===3;
+function runStart(d){let x=d,n=0;while(n<30&&is3(add(x,-1))){x=add(x,-1);n++}return x}
+function inSwell(d){return is3(d)?{start:runStart(d)}:null}
+/* последняя серия дней уровня 3 до дня d: end — первый день после неё */
+function lastEnded(d){for(let i=1;i<=21;i++){const x=add(d,-i);if(is3(x))return{start:runStart(x),end:add(x,1)}}return null}
+function modeOf(d){
+ const t0=today();
+ if(is3(d))return{m:'swell',n:diff(d,runStart(d))+1,sw:{start:runStart(d)}};
+ const e=S.energy[d];
+ const past=lastEnded(d);
+ if(e===undefined&&past&&diff(d,past.end)<POST_DAYS)return{m:'post',n:diff(d,past.end)+1};
+ if(S.expected&&d>=t0&&e===undefined){const t=diff(S.expected,d);
+  if(t===0)return d===t0?{m:'due'}:{m:'swell',n:1,fut:1};
+  if(t===1)return{m:'primer',t}}
+ return{m:e===2?'mid':'wait'};
+}
+function waitStart(d){const p=lastEnded(d);return p?add(p.end,POST_DAYS):'0000-01-01'}
+/* сколько дней подряд перед d почти без воды. Без журнала воды за 28 дней до d ответ 0: «нет данных» не значит «не было воды» */
+function dryBefore(d){let any=false;for(let i=1;i<=28;i++)if(wmin(add(d,-i))>0){any=true;break}
+ if(!any)return 0;let n=0,x=add(d,-1);while(n<14&&wmin(x)<DRY_MIN&&!is3(x)){n++;x=add(x,-1)}return n}
+function usual(d){const a=[];for(let i=0;i<28;i++)(S.water[add(d,-i)]||[]).forEach(m=>a.push(m));
+ if(a.length<3)return 0;a.sort((x,y)=>x-y);const k=a.length>>1;return a.length%2?a[k]:Math.round((a[k-1]+a[k])/2)}
+/* сколько дней подряд плечо отмечено не ниже SH_MIN; считаем с сегодня, а если сегодня ещё нет отметки — со вчера */
+function shoulderStreak(d){let x=d;if(S.shoulder[x]===undefined)x=add(d,-1);let n=0;
+ while(S.shoulder[x]!==undefined&&S.shoulder[x]>=SH_MIN&&n<30){n++;x=add(x,-1)}return n}
+function nextRot(d){
+ const ws=waitStart(d);let last=null;
+ Object.keys(S.done).filter(k=>k>=ws&&k<d&&ROT.includes(S.done[k])).sort().forEach(k=>last=S.done[k]);
+ return last?ROT[(ROT.indexOf(last)+1)%3]:'legsS'}
+/* ПРОВЕРКА УСТАЛОСТИ: первый рабочий подход после свелла тем же весом, что перед ним. Всё считается из журнала подходов, ничего не хранится отдельно. */
+const SETS={knee:'Колено-доминантный',hip:'Тазобедренный',pull:'Тяга',push:'Жим'};
+const SETDEF={legsS:'knee',legsP:'knee',take:null};
+const testNames=()=>{const a=[];['knee','hip','pull','push'].forEach(k=>vlist(k).forEach(v=>{const n=cap(v.ex);if(!a.includes(n))a.push(n)}));return a};
+const setName=k=>SETS[k]||({sq:'Приседание: сила',hinge:'Задняя цепь',uni:'Одна нога',jumpL:'Взрывная сила'}[k]||k);
+const YEL=1,RED=3,CUT=0.9;   // жёлтый: минус 1–2 повтора; красный: минус 3 и больше, вес не больше −10%
+function runs(){const ds_=Object.keys(S.energy).filter(k=>S.energy[k]===3).sort(),r=[];
+ ds_.forEach(k=>{if(r.length&&add(r[r.length-1].last,1)===k)r[r.length-1].last=k;else r.push({start:k,last:k})});
+ r.forEach(x=>x.end=add(x.last,1));return r}
+function assessments(){const out=[],R=runs(),setDays=Object.keys(S.sets).sort();
+ R.forEach((r,i)=>{const from=add(r.end,POST_DAYS),to=R[i+1]?R[i+1].start:'9999';
+  const a=setDays.find(k=>k>=from&&k<to);if(!a)return;
+  const cur=S.sets[a],base=setDays.filter(k=>k<r.start&&S.sets[k].slot===cur.slot).pop();
+  if(!base){out.push({date:a,run:r,cur,none:1});return}
+  const b=S.sets[base],delta=cur.reps-b.reps;
+  if(cur.kg!==b.kg){out.push({date:a,run:r,cur,b,diffKg:1});return}
+  out.push({date:a,run:r,cur,b,delta,c:delta>=0?'g':delta>-RED?'y':'r'})});
+ return out}
+function pending(d){const p=lastEnded(d);if(!p||is3(d))return null;const from=add(p.end,POST_DAYS);if(d<from)return null;
+ return Object.keys(S.sets).some(k=>k>=from&&k<=d)?null:p}
+/* НЕДЕЛЬНЫЙ СЛОЙ (внешний): календарные недели пн–вс. Неделя «рабочая», если сделано не меньше MIN_SESS сессий.
+   После BLOCK рабочих недель подряд следующая — плановая разгрузка. Нерабочая неделя блок не двигает и не сбрасывает.
+   Разгрузку можно включить и самому (S.dl), например при накопленной усталости. Свелл-энергия (внутренний слой) только снижает нагрузку. */
+const mon=d=>add(d,-((pd(d).getDay()+6)%7));
+function sessIn(w){let n=0;for(let i=0;i<7;i++)if(ROT.includes(S.done[add(w,i)]))n++;return n}
+function weekState(d){const cw=mon(d),ks=Object.keys(S.done).filter(k=>ROT.includes(S.done[k])).sort();
+ let c=0,lastDl=null;
+ if(ks.length)for(let w=mon(ks[0]);w<cw;w=add(w,7)){if(S.dl[w]||c>=BLOCK){c=0;lastDl=w}else if(sessIn(w)>=MIN_SESS)c++}
+ const manual=!!S.dl[cw],planned=!manual&&c>=BLOCK,dl=manual||planned;if(dl)lastDl=cw;
+ return{cw,c,n:dl?0:c+1,dl,planned,manual,lastDl,sess:sessIn(cw)}}
+function fatigue(d){const A=assessments().filter(x=>x.c);
+ if(!(A.length>=2&&A[A.length-1].c!=='g'&&A[A.length-2].c!=='g'))return false;
+ const ws=weekState(d||today());return !ws.dl&&!(ws.lastDl&&ws.lastDl>mon(A[A.length-1].date))}
+function verdict(a,dl){const w=a.cur.kg;
+ if(a.none)return{c:'',t:'Нет подхода «до свелла» в этом упражнении. Сегодняшний станет точкой отсчёта.'};
+ if(a.diffKg)return{c:'',t:'Вес другой ('+a.b.kg+' → '+a.cur.kg+' кг). Для оценки возьми тот же вес, что был до свелла.'};
+ if(a.c==='g')return{c:'g',t:'Зелёный: повторов '+(a.delta>0?'на '+a.delta+' больше':'столько же')+' ('+a.b.reps+' → '+a.cur.reps+'). '+(dl?'Разгрузочная неделя: вес без прибавок.':'Работаем по плану. Верх диапазона с запасом — минимальный шаг веса вверх.')};
+ if(a.c==='y')return{c:'y',t:'Жёлтый: минус '+(-a.delta)+' повт. ('+a.b.reps+' → '+a.cur.reps+'). '+(dl?'Вес тот же. Подходов как в разгрузке (на один меньше), второй раз не вычитаем.':'Вес тот же, на один подход меньше.')};
+ return{c:'r',t:'Красный: минус '+(-a.delta)+' повт. ('+a.b.reps+' → '+a.cur.reps+'). Снизь вес на 5–10% (≈'+(Math.round(w*CUT*2)/2)+'–'+(Math.round(w*0.95*2)/2)+' кг)'+(dl?'. Подходов как в разгрузке. ':' и на один подход меньше. ')+'Оценим снова в следующей сессии.'};}
+function loadWarn(d){let wk=0,base=0;for(let i=0;i<7;i++)wk+=wmin(add(d,-i));for(let i=7;i<35;i++)base+=wmin(add(d,-i));base=base/4;
+ return{wk,base,hi:base>=LOAD_MIN&&wk>LOAD_X*base}}
+function plan(d){
+ const md=modeOf(d),warns=[],tips=[];let id;
+ if(md.m==='swell'||md.m==='due'){id='swell';
+  const st=md.sw?md.sw.start:d;
+  if((md.m==='due'||md.n===1)&&dryBefore(st)>=DRY_DAYS){const u=usual(d);
+   warns.push('Входная сессия: перед свеллом было '+dryBefore(st)+(dryBefore(st)>=14?'+':'')+' дн. почти без воды. Первая сессия — не дольше твоей обычной'+(u?' (~'+u+' мин)':'')+', или две короткие вместо одной длинной. Береги плечи.')}
+  if(md.m==='due')warns.push('По прогнозу свелл сегодня. Пришёл — отметь энергию 3. Суша сегодня только перед водой.');
+  if(md.n>=SHOULDER_DAY)warns.push('Уже '+md.n+'-й день свелла подряд. Плечи копят нагрузку: подумай о коротких сессиях или дне отдыха.');
+  if(wmin(d)>=LONG_DAY)warns.push('Сегодня уже '+wmin(d)+' мин в воде. Две сессии по 60–90 мин лучше одной на 3+ часа: плечи и свежесть гребка.');
+ }else if(md.m==='post')id='post';
+ else if(md.m==='primer')id='primer';
+ else{id=nextRot(d);
+  const t=S.expected?diff(S.expected,d):null;
+  if(t!==null&&t>=0&&t<=HEAVY_STOP&&SESS[id].heavy){warns.push('Свелл через '+t+' дн.: тяжёлая сила и много прыжков сейчас дадут крепатуру к его началу. Поставил навыковый день.');id='take'}
+  if(t!==null&&t<0)warns.push('Свелл ожидался '+ru(S.expected)+'. Пришёл — отметь энергию 3. Не пришёл — «Свелл не пришёл».');
+  if(SESS[id].heavy&&wmin(d)>0)warns.push('Сегодня была вода ('+wmin(d)+' мин). Тяжёлую сушу делай после воды, не перед ней.');
+  const pd_=pending(d);
+  if(pd_)tips.push('Сегодня оценка после свелла: сделай первый рабочий подход тем же весом, что и до свелла, и впиши его ниже («Первый рабочий подход»).');
+  if(md.m==='mid')tips.push('Волна средняя: суша по плану, без новых нагрузок. Тяжёлое — после воды.');
+  const past=lastEnded(d);
+  if(past){const fd=diff(d,waitStart(d));if(fd>=0&&fd<=1&&(t===null||t>HEAVY_STOP))tips.push('Хорошее окно для SRS: '+(fd+1)+'-й день флэта. Не в свелл и не сразу после него.')}
+ }
+ const sk=shoulderStreak(d);
+ if(sk>=SH_DAYS)warns.push('Плечо отмечено ≥'+SH_MIN+'/10 уже '+sk+' дн. подряд — это больше 48 часов. Верхнюю тягу сегодня пропусти или облегчи. Если не проходит, к специалисту очно: это самопроверка, не диагностика.');
+
+ if(fatigue(d)&&id!=='swell')warns.push('Две оценки подряд не зелёные: накопленная усталость. Нажми «Разгрузка на этой неделе» в карточке недели: меньше подходов и вес без прибавок. Решение твоё, ничего не заблокировано.');
+ return{md,id,warns,tips,skipUp:sk>=SH_DAYS};
+}
+function rNow(){
+ const d=today(),p=plan(d),s=SESS[p.id],sw=inSwell(d),lw=loadWarn(d);
+ let h='<div class="lbl">Сегодня · '+wd(d)+', '+ru(d)+(S.off?' (тест)':'')+'</div><h2>'+esc(s.t)+'</h2><span class="mode">'+MODE[p.md.m]+(p.md.m==='swell'?' · день '+p.md.n:'')+'</span>';
+ const w=p.warns.slice();if(lw.hi)w.push('За 7 дней '+lw.wk+' мин в воде — больше '+String(LOAD_X).replace('.',',')+'× от твоей нормы ('+Math.round(lw.base)+'). Сократи сушу, плечи в приоритете.');
+ w.forEach(x=>h+='<div class="warn">'+esc(x)+'</div>');
+ p.tips.forEach(x=>h+='<div class="tip">'+esc(x)+'</div>');
+ const en=S.energy[d],EN=[[1,'1 · низкая'],[2,'2 · средняя'],[3,'3 · высокая']];
+ h+='<div class="exp">Энергия волны сегодня: '+EN.map(([v,l])=>'<button data-en="'+v+'" aria-pressed="'+(en===v)+'" class="'+(en===v?'on':'')+'">'+l+'</button>').join('')+'</div>';
+ h+='<div class="hint">1 — ожидание, строим · 2 — обычная каталка · 3 — свелл-день (период ≥12–13 с и высота ≥1,5× обычной для спота). Нажми ещё раз, чтобы снять.</div>';
+ if(!sw){const t=S.expected?diff(S.expected,d):null;
+  h+='<div class="exp">Свелл ожидается: '+[['','не знаю'],[1,'завтра'],[2,'через 2 дня'],[3,'через 3']].map(([v,l])=>'<button data-e="'+v+'" class="'+((v===''&&t===null)||(t===v)?'on':'')+'">'+l+'</button>').join('')+(t!==null&&(t>3||t<0)?' <span>· '+ru(S.expected)+'</span>':'')+'</div>'+(S.expected?'<div class="acts"><button id="cancelSw">Свелл не пришёл / отменился</button></div><div class="hint">Вернёмся в «Ожидание». Пропущенное не наверстываем.</div>':'')}
+ document.getElementById('now').innerHTML=h;
+}
+function rDays(){
+ const d=today();let h='';
+ for(let i=-6;i<=3;i++){const x=add(d,i),md=modeOf(x),m=md.m,wm=wmin(x);
+  const lb=i===0?'сегодня':i===-1?'вчера':i===1?'завтра':(i>0?'+'+i:'−'+(-i));
+  const sub=m==='swell'?'д'+md.n:m==='post'?'п'+md.n:m==='due'?'ждём':m==='primer'?'прайм':m==='mid'?'ср.':'\u00a0';
+  h+='<div class="d'+(i===0?' today':'')+'" title="'+ru(x)+'"><b class="m-'+m+'">'+(wm?'<i>'+wm+'′</i>':'')+'</b>'+lb+'<br>'+sub+'</div>'}
+ document.getElementById('days').innerHTML=h;
+}
+function rSess(){
+ const d=today(),p=plan(d),s=SESS[p.id],dn=S.done[d]===p.id;
+ let h='<h3>'+esc(s.t)+'</h3><p class="mut">'+esc(s.sub)+'</p>';
+ h+=slotsHtml(s.slots,p.skipUp,d,p.id);
+ h+='<div class="done">'+(dn?'<button id="und">✓ Сделано · отменить</button>':'<button class="btn" id="dn">Сделал сессию</button>')+'</div>';
+ document.getElementById('sess').innerHTML=h;
+}
+function slotsHtml(slots,skipUp,day,sid){let h='';day=day||today();const sk2={legsS:'S',legsP:'P',take:'T'}[sid];
+ const acc=S.srs&&!weekState(day).dl?S.srs.zone:null;
+ slots.forEach(([k,n,dose,q])=>{
+  if(k==='#'){h+='<h4 class="sec">'+esc(n)+'</h4>';return}
+  if(k==='!'){h+='<p class="mut note">'+esc(n)+'</p>';return}
+  const sk=skipUp&&UPPER.includes(k);
+  const head='<div class="slot'+(sk?' skip':'')+'"><div class="nm">'+esc(n)+'<em>'+esc(dose)+'</em></div><div class="q">'+esc(q)+'</div>'+(sk?'<div class="skipn">Сегодня пропусти или облегчи: плечо болит больше 48 часов.</div>':(acc&&ZONES[acc].slots.includes(k)?'<div class="srsn">Акцент SRS · '+esc(ZONES[acc].n)+': +1 подход</div>':''));
+  if(REF[k]){h+=head+'<p class="mut" style="margin:0">'+esc(REF[k])+'</p></div>';return}
+  const vs=elig(k,sid);
+  if(vlist(k).length&&!vs.length)return;   // в этой сессии у слота нет ни одного варианта с дозой
+  if(vs.length){const i=varIdx(k,day,sid,vs.length),v=vs[i],rest=vs.slice(i+1).concat(vs.slice(0,i));const dz=v.d&&sk2?v.d[sk2]:'';
+   const L=[['cue','Как делать'],['stop','Стоп'],['easy','Проще'],['note','Заметка']].filter(([f])=>v[f]).map(([f,l])=>'<p class="vl"><b>'+l+':</b> '+esc(v[f])+'</p>').join('');
+   h+=head+'<div class="var"><div class="vn">Сегодня: '+esc(cap(v.ex))+'</div>'+(dz?'<p class="vl"><b>Дозировка:</b> '+esc(dz)+'</p>':'')+L+'</div>'+(rest.length?'<details class="oth"><summary>Другие варианты ('+rest.length+')</summary><ul>'+rest.map(r=>'<li>'+esc(cap(r.ex))+'</li>').join('')+'</ul></details>':'')+'</div>';return}
+  h+=head+'<input data-k="'+k+'" placeholder="Упражнение — подбирает тренер" value="'+esc(S.lib[k]||'')+'"></div>'});
+ return h}
+let warmOpen=false;
+function rWeek(){
+ const d=today(),w=weekState(d),el=document.getElementById('week'),lw=loadWarn(d);
+ el.className='card'+(w.dl?' dl':'');
+ let h;
+ if(w.dl){h='<h3>Разгрузочная неделя</h3><p class="mut">Вес тот же, на один подход меньше, без прибавок. '+(w.planned?'Плановая: '+BLOCK+' рабочие недели позади.':'Включена тобой.')+'</p>'+(w.manual?'<div class="row"><button id="dlOff">Отменить разгрузку</button></div>':'')}
+ else{h='<h3>Неделя блока '+w.n+' из '+BLOCK+'</h3><div class="dots" aria-hidden="true">'+'●'.repeat(w.n)+'○'.repeat(BLOCK-w.n)+'</div><p class="mut">Запас повторов: '+RESERVE[w.n-1]+'. Сессий на этой неделе: '+w.sess+' из '+MIN_SESS+' (с двух неделя засчитывается). Свелл и энергия волны этот план только снижают, не повышают.</p>';
+  if(fatigue(d)||lw.hi)h+='<div class="warn" style="background:#fff3df">'+(fatigue(d)?'Накопленная усталость.':'Вода за 7 дней выше нормы.')+' Можно взять разгрузку раньше срока.</div>';
+  h+='<div class="row"><button id="dlOn">Разгрузка на этой неделе</button></div>'}
+ el.innerHTML=h}
+function rSrs(){
+ const z=S.srs?S.srs.zone:null,w=weekState(today());
+ let h='<h3>SRS: приоритетная зона</h3><p class="mut">Зона с самым низким баллом на странице Surf-Ready Score. Она подсвечивает акценты: в её слотах +1 подход. Ничего не блокирует.</p><div class="row">'+Object.keys(ZONES).map(k=>'<button data-z="'+k+'" aria-pressed="'+(z===k)+'" class="'+(z===k?'on':'')+'">'+esc(ZONES[k].n)+'</button>').join('')+'<button data-z="" aria-pressed="'+(!z)+'" class="'+(!z?'on':'')+'">Пока без SRS</button></div>';
+ if(z){h+='<p class="mut" style="margin-top:10px">Акцент: '+ZONES[z].slots.map(k=>esc((SL[k]||[k])[0])).join(', ')+'.'+(S.srs.date?' Отмечено '+esc(ru(S.srs.date))+'.':'')+(w.dl?' На разгрузочной неделе добавки не действуют.':'')+'</p>'}
+ if(w.dl)h+='<div class="warn" style="background:#fff3df">Разгрузочная неделя: хороший момент пересдать SRS и обновить зону.</div>';
+ document.getElementById('srs').innerHTML=h}
+function rWarm(){const n=WARM.slots.filter(s=>S.lib[s[0]]).length;document.getElementById('warm').innerHTML='<button class="wtog" id="wtog" aria-expanded="'+warmOpen+'"><span><b>'+esc(WARM.t)+'</b><span class="mut">'+(n?'Заполнено слотов: '+n+' из '+WARM.slots.length:'Слоты пока пустые')+'</span></span><span aria-hidden="true">'+(warmOpen?'−':'+')+'</span></button>'+(warmOpen?'<p class="mut" style="margin-top:10px">'+esc(WARM.sub)+'</p>'+slotsHtml(WARM.slots):'')}
+function rWater(){
+ const d=today(),l=S.water[d]||[],lw=loadWarn(d);
+ let h='<h3>Вода сегодня</h3><p class="mut">Только время. Ось нагрузки считает по нему.</p><div class="row">'+[45,60,90,120,150].map(m=>'<button data-w="'+m+'">+ '+m+' мин</button>').join('')+'</div>';
+ h+='<div class="wlist">'+(l.length?l.map((m,i)=>'<span>'+m+' мин <button data-x="'+i+'" aria-label="Удалить">×</button></span>').join(''):'<span style="background:none;padding:0">Пока не было</span>')+'</div>';
+ h+='<div class="stat"><div><b>'+lw.wk+'</b>мин за 7 дней</div><div><b>'+(lw.base?Math.round(lw.base):'—')+'</b>норма в неделю (4 нед.)</div></div>';
+ document.getElementById('water').innerHTML=h;
+}
+function rCheck(){
+ const d=today(),r=S.rpe[d],sh=S.shoulder[d],m=wmin(d);
+ const sc=(key,v)=>'<div class="scale">'+Array.from({length:11},(_,i)=>'<button data-'+key+'="'+i+'" class="'+(v===i?'on':'')+'" aria-pressed="'+(v===i)+'">'+i+'</button>').join('')+'</div>';
+ let h='<h3>После воды</h3><p class="mut">Две быстрые отметки. Это сигналы для предупреждений, а не оценка тебя.</p>';
+ h+='<div class="q2">Плечо сегодня, 0–10 <span class="mut">(0 — не беспокоит)</span></div>'+sc('sh',sh);
+ if(m>0){h+='<div class="q2">Тяжесть воды (RPE), 0–10</div>'+sc('rpe',r)}
+ else h+='<p class="mut" style="margin-top:12px">RPE появится после записи времени в воде.</p>';
+ let wk=0;for(let i=0;i<7;i++){const x=add(d,-i);if(S.rpe[x]!==undefined)wk+=S.rpe[x]*wmin(x)}
+ h+='<div class="stat"><div><b>'+(r!==undefined&&m>0?r*m:'—')+'</b>RPE × мин сегодня</div><div><b>'+wk+'</b>за 7 дней</div></div>';
+ document.getElementById('check').innerHTML=h;
+}
+function rFirst(){
+ const d=today(),p=plan(d),el=document.getElementById('first'),ws=weekState(d),rsv=ws.dl?'в разгрузку — тот же вес, без прибавок':'запас '+RESERVE[ws.n-1];
+ if(!['wait','mid'].includes(p.md.m)||p.id==='take'){el.innerHTML='';el.hidden=true;return}
+ el.hidden=false;
+ const names=testNames(),cur=S.sets[d],last0=Object.keys(S.sets).filter(k=>k<d).sort().pop();
+ const def=cur?cur.slot:(last0?S.sets[last0].slot:(names.length?cap((elig(SETDEF[p.id]||'knee',p.id)[varIdx(SETDEF[p.id]||'knee',d,p.id,elig(SETDEF[p.id]||'knee',p.id).length)]||{}).ex||names[0]):'knee'));
+ const last=Object.keys(S.sets).filter(k=>k<d).sort().pop();
+ let h='<h3>Первый рабочий подход</h3><p class="mut">Первый подход после разминки основного упражнения: вес и повторы. Это точка отсчёта: после свелла сравниваем с ней.</p>';
+ if(cur){h+='<div class="stat"><div><b>'+cur.kg+' кг × '+cur.reps+'</b>'+esc(setName(cur.slot))+'</div></div><div class="done"><button id="setDel">Стереть запись</button></div>'}
+ else{h+='<div class="fs"><label>Упражнение для проверки<select id="setSlot">'+(names.length?names:Object.keys(SETS)).concat(names.includes(def)||(!names.length&&SETS[def])?[]:[def]).map(k=>'<option value="'+esc(k)+'"'+(k===def?' selected':'')+'>'+esc(setName(k))+'</option>').join('')+'</select></label><label>Вес, кг<input id="setKg" inputmode="decimal" value="'+(last?S.sets[last].kg:'')+'"></label><label>Повторы<input id="setReps" inputmode="numeric"></label></div><div class="done"><button class="btn" id="setSave">Записать</button></div>'+(last?'<p class="mut">Прошлый раз: '+S.sets[last].kg+' кг × '+S.sets[last].reps+' ('+esc(setName(S.sets[last].slot))+', '+ru(last)+'). Вес подбери так: '+rsv+'. Для проверки после свелла лучше всегда брать одно и то же упражнение.</p>':'<p class="mut">Вес подбери сам: '+rsv+'. Первые 2–3 недели консервативно.</p>')}
+ const A=assessments();
+ if(A.length){const a=A[A.length-1],v=verdict(a,ws.dl);h+='<div class="vd '+v.c+'"><b>Оценка после свелла · '+ru(a.date)+'</b><br>'+esc(v.t)+'</div>'}
+ el.innerHTML=h}
+function rLib(){document.getElementById('lib').value=JSON.stringify(S.lib,null,1);document.getElementById('dinfo').textContent=S.off?'Сдвиг: '+(S.off>0?'+':'')+S.off+' дн. → '+ru(today()):'Реальная дата'}
+function render(){rNow();rDays();rWeek();rSrs();rWarm();rSess();rFirst();rWater();rCheck();rLib()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=today();
+ if(b.id==='wtog'){warmOpen=!warmOpen;rWarm();return}
+ if(b.dataset.en!==undefined){const v=+b.dataset.en;if(S.energy[d]===v)delete S.energy[d];else{S.energy[d]=v;if(v===3)S.expected=null}}
+ else if(b.dataset.e!==undefined){S.expected=b.dataset.e===''?null:add(d,+b.dataset.e)}
+ else if(b.id==='dn'){S.done[d]=plan(d).id}
+ else if(b.id==='und'){delete S.done[d]}
+ else if(b.dataset.w){(S.water[d]=S.water[d]||[]).push(+b.dataset.w)}
+ else if(b.dataset.x!==undefined){(S.water[d]||[]).splice(+b.dataset.x,1);if(S.water[d]&&!S.water[d].length)delete S.water[d]}
+ else if(b.id==='cancelSw'){S.expected=null}
+ else if(b.dataset.z!==undefined){S.srs=b.dataset.z&&ZONES[b.dataset.z]?{zone:b.dataset.z,date:d}:null}
+ else if(b.id==='dlOn'){S.dl[mon(d)]=true}
+ else if(b.id==='dlOff'){delete S.dl[mon(d)]}
+ else if(b.id==='setSave'){const kg=parseFloat(document.getElementById('setKg').value.replace(',','.')),rp=parseInt(document.getElementById('setReps').value,10),sl=document.getElementById('setSlot').value;if(!(kg>=0)||!Number.isInteger(rp)||rp<0||rp>100||!sl||sl.length>80)return;S.sets[d]={slot:sl,kg,reps:rp}}
+ else if(b.id==='setDel'){delete S.sets[d]}
+ else if(b.dataset.sh!==undefined){const v=+b.dataset.sh;if(S.shoulder[d]===v)delete S.shoulder[d];else S.shoulder[d]=v}
+ else if(b.dataset.rpe!==undefined){const v=+b.dataset.rpe;if(S.rpe[d]===v)delete S.rpe[d];else S.rpe[d]=v}
+ else if(b.id==='dm')S.off--;else if(b.id==='dp')S.off++;else if(b.id==='d0')S.off=0;
+ else if(b.id==='demo')demo();
+ else if(b.id==='reset'){const lib=S.lib;S=blank();S.lib=lib}
+ else if(b.id==='cp'){try{navigator.clipboard.writeText(document.getElementById('lib').value);b.textContent='Скопировано'}catch(x){}return}
+ else return;
+ save();render()});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;const v=e.target.value.trim();if(v)S.lib[k]=v;else delete S.lib[k];save();rLib()});
+function demo(){const lib=S.lib;S=blank();S.lib=lib;
+ const real=ds(new Date());S.off=diff('2026-12-11',real);
+ const w={'2026-11-26':[90],'2026-11-27':[90,60],'2026-11-28':[90],'2026-11-29':[90,60],'2026-11-30':[90],'2026-12-01':[90],'2026-12-02':[45],'2026-12-03':[45],'2026-12-04':[45],'2026-12-07':[30],'2026-12-11':[120]};
+ S.water=w;for(let i=0;i<28;i++){const x=add('2026-11-25',-i);if(i%2===0)S.water[x]=[75]}
+ S.done={'2026-12-05':'legsS','2026-12-07':'take','2026-12-09':'legsP'};
+ S.sets={'2026-12-05':{slot:'sq',kg:60,reps:8}};S.energy={'2026-12-08':2,'2026-12-11':3};
+}
+S=load();
+window.__ocean={get S(){return S},plan,modeOf,today};
+render();
+}
+</script>
+<script src="../inapp.js"></script>
+<script src="../menu.js"></script>
+</body>
+</html>
