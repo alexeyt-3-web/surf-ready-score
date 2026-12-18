@@ -329,6 +329,18 @@ function summaryHtml(d, compact) {
       '<tr><td><b>SRS</b></td>' + rows.map(function (r) { var s = 0, ok = true; ZONES.forEach(function (q) { var v = sc(r[2][q[0]]); if (v === null) ok = false; else s += v; }); return '<td><b>' + (ok ? n1(s) : "–") + '</b></td>'; }).join("") + '</tr></table></div>';
   }
   h += '</details>';
+  /* Мои трипы: краткий список, детали правятся в планировщике */
+  if (d.cycles.length) {
+    var srsS = function (zz) { if (!zz) return null; var s2 = 0, ok2 = true; ZONES.forEach(function (q) { var v = sc(zz[q[0]]); if (v === null) ok2 = false; else s2 += v; }); return ok2 ? s2 : null; };
+    h += '<details class="fold" id="trips"><summary><b>Мои трипы · ' + d.cycles.length + '</b><span>Даты, споты, SRS до и после</span></summary>';
+    d.cycles.slice().reverse().forEach(function (c, k) {
+      var i = d.cycles.length - 1 - k, inf = c.info || {}, back = c.back || (d.cycles[i + 1] ? d.cycles[i + 1].start : t.start);
+      var b = srsS(c.z), a = c.after ? srsS(c.after.z) : null;
+      h += '<div class="card"><h3>' + esc(inf.place || "Трип") + '</h3><p class="muted">' + (c.trip ? esc(fmt(parseD(c.trip))) : "?") + ' — ' + (back ? esc(fmt(parseD(back))) : "?") +
+        ' · тренировок ' + (c.workouts || []).length + (b !== null ? ' · SRS ' + n1(b) + (a !== null ? ' → ' + n1(a) : '') : '') + (inf.sess ? ' · в воде ' + esc(inf.sess) : '') + (inf.boards ? ' · ' + esc(inf.boards) : '') + '</p>' + (inf.note ? '<p>' + esc(inf.note) + '</p>' : '') + '</div>';
+    });
+    h += '<p class="hint"><a href="../trips-planner/#trips">Добавить детали в планировщике</a></p></details>';
+  }
   if (t.red) h += '<div class="card warn"><h3>Красный флаг в SRS</h3><p>Обсуди старт со специалистом. План доступен, но это самопроверка, не диагностика.</p></div>';
   return h;
 }
