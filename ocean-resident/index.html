@@ -108,7 +108,8 @@ details[open]{padding-bottom:16px}
 textarea{width:100%;height:140px;font:13px ui-monospace,monospace;border-radius:10px;border:1px solid var(--line);padding:8px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 </style>
-<details id="dev"><summary>Тест: перемотка дней и пример</summary>
+<p class="warn" id="sbx" hidden>Режим примера: твои записи не тронуты, ничего не сохраняется. Обнови страницу, чтобы вернуться к своим данным.</p>
+<details id="dev" hidden><summary>Тест: перемотка дней и пример</summary>
 <p class="mut">Чтобы поковырять логику: сдвигай «сегодня» и смотри, как меняется режим.</p>
 <div class="tools"><button id="dm">− день</button><button id="dp">+ день</button><button id="d0">Сегодня</button></div>
 <p class="mut" id="dinfo"></p>
@@ -219,7 +220,8 @@ function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){
  if(s.lib&&typeof s.lib==='object'){b.lib=s.lib;const mv={sq:'knee',hinge:'hip',plyoS:'elastic',plyo:'elastic',pull2:'pull'};Object.keys(mv).forEach(o=>{if(b.lib[o]&&!b.lib[mv[o]]){b.lib[mv[o]]=b.lib[o]}})} // старые ключи слотов → новые, ничего не теряем
  ['rpe','shoulder'].forEach(k=>{if(s[k]&&typeof s[k]==='object')Object.keys(s[k]).forEach(d=>{const v=+s[k][d];if(Number.isInteger(v)&&v>=0&&v<=10)b[k][d]=v})});
  return b}   // сдвиг дней (тест) при загрузке всегда сбрасывается
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let SANDBOX=false;
+function save(){if(SANDBOX)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const pad=n=>String(n).padStart(2,'0');
 const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
@@ -439,11 +441,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.sh!==undefined){const v=+b.dataset.sh;if(S.shoulder[d]===v)delete S.shoulder[d];else S.shoulder[d]=v}
  else if(b.dataset.rpe!==undefined){const v=+b.dataset.rpe;if(S.rpe[d]===v)delete S.rpe[d];else S.rpe[d]=v}
  else if(b.id==='dm')S.off--;else if(b.id==='dp')S.off++;else if(b.id==='d0')S.off=0;
- else if(b.id==='demo')demo();
- else if(b.id==='reset'){const lib=S.lib;S=blank();S.lib=lib}
+ else if(b.id==='demo'){SANDBOX=true;demo()}
+ else if(b.id==='reset'){if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Точно очистить всё? Нажми ещё раз';setTimeout(()=>{delete b.dataset.arm;b.textContent='Очистить всё'},6000);return}delete b.dataset.arm;b.textContent='Очистить всё';const lib=S.lib;S=blank();S.lib=lib}
  else if(b.id==='cp'){try{navigator.clipboard.writeText(document.getElementById('lib').value);b.textContent='Скопировано'}catch(x){}return}
  else return;
- save();render()});
+ save();render();document.getElementById('sbx').hidden=!SANDBOX});
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;const v=e.target.value.trim();if(v)S.lib[k]=v;else delete S.lib[k];save();rLib()});
 function demo(){const lib=S.lib;S=blank();S.lib=lib;
  const real=ds(new Date());S.off=diff('2026-12-11',real);
@@ -453,6 +455,7 @@ function demo(){const lib=S.lib;S=blank();S.lib=lib;
  S.sets={'2026-12-05':{slot:'sq',kg:60,reps:8}};S.energy={'2026-12-08':2,'2026-12-11':3};
 }
 S=load();
+if(/[?&]dev=1(&|$)/.test(location.search))document.getElementById('dev').hidden=false;
 window.__ocean={get S(){return S},plan,modeOf,today};
 render();
 }
