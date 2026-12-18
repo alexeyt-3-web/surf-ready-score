@@ -664,9 +664,10 @@ if (tripDemo) {
   state.start = isoD(addDays(new Date(), -56));
 }
 try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === "object") { state = blank(); for (var k in s) state[k] = s[k]; state.ex = false; } } catch (e) {}
+function lastRealIdx() { var c = state.cycles || []; for (var i = c.length - 1; i >= 0; i--) if (!c[i].manual) return i; return -1; }
 /* Миграция: пересдал SRS после трипа до исправления — окно закрываем, замер пишем в трип */
 (function () {
-  var lc = (state.cycles || [])[(state.cycles || []).length - 1];
+  var lc = (state.cycles || [])[lastRealIdx()];
   if (state.justReturned && lc && state.zAt && state.zAt !== lc.zAt && state.zSrs) {
     state.justReturned = false; state.baseZ = null;
     if (!lc.after) lc.after = { z: Object.assign({}, state.z), at: state.zAt };
@@ -694,7 +695,7 @@ function importSrs() {
   if (typeof src.prev === "number") state.srs0 = String(src.prev);
   state.ext = !!src.ext; state.red = !!src.red; state.bsLow = typeof src.b === "number" ? src.b === 0 : !!state.bsLow; state.zAt = src.at || Date.now(); state.zSrs = true;
   /* Пересдал после трипа: «Back on track» закрываем, новый цикл считается от этого замера */
-  if (state.justReturned) { state.justReturned = false; state.baseZ = null; var lc = (state.cycles || [])[state.cycles.length - 1]; if (lc && !lc.after) { var az = {}; ZONES.forEach(function (z) { az[z.id] = String(Math.round(src.zones[z.id] * 10) / 10); }); lc.after = { z: az, at: src.at || Date.now() }; } }
+  if (state.justReturned) { state.justReturned = false; state.baseZ = null; var lc = (state.cycles || [])[lastRealIdx()]; if (lc && !lc.after) { var az = {}; ZONES.forEach(function (z) { az[z.id] = String(Math.round(src.zones[z.id] * 10) / 10); }); lc.after = { z: az, at: src.at || Date.now() }; } }
   if (!state.start) state.start = isoD(dayStart(new Date())); /* старт подготовки = день первого SRS, чтобы фазы не съезжали */
   save();
   try { if (m && history.replaceState) history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
@@ -1086,8 +1087,9 @@ function render() {
   if ($("addTrip")) $("addTrip").onclick = function () { $("settings").open = true; var t = $("trip"); t.scrollIntoView({ block: "center" }); try { t.focus(); if (t.showPicker) t.showPicker(); } catch (e) {} };
   try { var sk = res.querySelector(".stick"), wt = res.querySelector(".tabs.small"); if (sk && wt) sk.appendChild(wt); if (sk) Array.prototype.forEach.call(sk.querySelectorAll(".tabs"), function (t) { var c = t.querySelector("input:checked"); if (c && c.parentNode) t.scrollLeft = Math.max(0, c.parentNode.offsetLeft - 16); }); } catch (e) {}
   if ($("undoReturn")) $("undoReturn").onclick = function () {
-    var cycles = state.cycles.slice();
-    state = Object.assign(blank(), cycles.pop(), {cycles: cycles});
+    var cycles = state.cycles.slice(), li = lastRealIdx(); if (li < 0) return;
+    var prev = cycles.splice(li, 1)[0]; delete prev.back;
+    state = Object.assign(blank(), prev, {cycles: cycles});
     fill(); save(); render(); $("away").scrollIntoView();
   };
   if ($("completeWorkout")) $("completeWorkout").onclick = function () {
