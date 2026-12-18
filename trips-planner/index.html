@@ -15,19 +15,6 @@ details.more { margin-top: 8px; }
 details.more summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--muted); }
 details.more p { margin-top: 6px; }
 .intro[hidden] { display: none; }
-#trips { scroll-margin-top: 140px; }
-.tripc { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 16px; margin-top: 12px; }
-.tripc h3 { font: 800 20px/1.2 var(--f-display); margin: 0; }
-.tripc .td { color: var(--muted); font-size: 14px; margin-top: 2px; }
-.tripc .tf { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.tripc .tf span { background: var(--bg); border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; font-size: 13px; }
-.tripc .tf b { font-weight: 700; }
-.tripc .tn { margin-top: 10px; font-size: 15px; }
-.tripc .te { display: grid; gap: 8px; margin-top: 12px; }
-.tripc .te label { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
-.tripc .te input, .tripc .te textarea { font-family: inherit; font-size: 16px; line-height: 1.4; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; width: 100%; box-sizing: border-box; }
-.tripc .tb { margin-top: 10px; background: none; border: 0; padding: 8px 0; color: var(--ink); font-family: inherit; font-weight: 700; font-size: 14px; text-decoration: underline; cursor: pointer; }
-.tripc details { margin-top: 6px; font-size: 14px; } .tripc details summary { cursor: pointer; color: var(--muted); }
 details.fold { margin: 22px 0 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 0 16px; } details.fold[open] { padding-bottom: 18px; }
 details.fold > summary { list-style: none; cursor: pointer; padding: 16px 0; display: flex; flex-direction: column; gap: 2px; }
 details.fold > summary::-webkit-details-marker { display: none; }
@@ -940,46 +927,6 @@ $("returnTrip").onclick = function () {
 };
 function srsSum(z) { if (!z) return null; var t = 0, ok = true; ZONES.forEach(function (x) { var v = sc(z[x.id]); if (v === null) ok = false; else t += v; }); return ok ? Math.round(t * 10) / 10 : null; }
 function tripBack(i) { var c = state.cycles[i]; if (c.back) return c.back; var n = state.cycles[i + 1]; return n ? n.start : state.start; }
-var tripEdit = -1;
-function tripsHtml() {
-  var h = '<h2 class="sub-title" id="trips">Мои трипы</h2>';
-  state.cycles.map(function (c, i) { return i; }).reverse().forEach(function (i) {
-    var c = state.cycles[i], inf = c.info || {}, back = tripBack(i), w = c.workouts || [];
-    var weeks = c.start && c.trip ? Math.max(1, Math.round((parseD(c.trip) - parseD(c.start)) / (7 * 864e5))) : null;
-    var days = back && c.trip ? Math.max(1, Math.round((parseD(back) - parseD(c.trip)) / 864e5)) : null;
-    var b = srsSum(c.z), a = c.after ? srsSum(c.after.z) : null;
-    h += '<div class="tripc"><h3>' + esc(inf.place || "Трип") + '</h3><div class="td">' + (c.trip ? fmt(parseD(c.trip)) : "?") + ' — ' + (back ? fmt(parseD(back)) : "?") + (days ? ' · ' + days + ' дн.' : '') + '</div><div class="tf">';
-    if (weeks) h += '<span>Подготовка <b>' + weeks + ' нед.</b></span>';
-    h += '<span>Тренировок <b>' + w.length + '</b></span>';
-    if (b !== null) h += '<span>SRS до <b>' + String(b).replace(".", ",") + '</b></span>';
-    if (a !== null) h += '<span>после <b>' + String(a).replace(".", ",") + '</b>' + (b !== null ? ' (' + (a - b >= 0 ? "+" : "") + String(Math.round((a - b) * 10) / 10).replace(".", ",") + ')' : '') + '</span>';
-    if (inf.sess) h += '<span>В воде <b>' + esc(inf.sess) + '</b></span>';
-    if (inf.boards) h += '<span>' + esc(inf.boards) + '</span>';
-    h += '</div>' + (inf.note ? '<p class="tn">' + esc(inf.note) + '</p>' : '');
-    if (tripEdit === i) {
-      h += '<div class="te"><label>Страна или спот<input data-ti="' + i + '" data-tf="place" value="' + esc(inf.place || "") + '" placeholder="Шри-Ланка, Велигама"></label>' +
-        '<label>Доски<input data-ti="' + i + '" data-tf="boards" value="' + esc(inf.boards || "") + '" placeholder="Софттоп 8′, лонгборд 9′"></label>' +
-        '<label>Сессий в воде, примерно<input data-ti="' + i + '" data-tf="sess" inputmode="numeric" value="' + esc(inf.sess || "") + '" placeholder="12"></label>' +
-        '<label>Что помогло, что болело<textarea data-ti="' + i + '" data-tf="note" rows="3" placeholder="Плечи держали, к концу ныла поясница">' + esc(inf.note || "") + '</textarea></label></div>' +
-        '<button type="button" class="tb" data-tdone="1">Готово</button>';
-    } else h += '<button type="button" class="tb" data-tedit="' + i + '">' + (inf.place || inf.boards || inf.sess || inf.note ? "Изменить" : "Добавить детали") + '</button>';
-    if (w.length) h += '<details><summary>Тренировки подготовки</summary><ul>' + w.map(function (e) { return '<li>' + esc(e.date) + ' · ' + esc(e.phase || "") + ' · Сессия ' + esc(e.session) + '</li>'; }).join("") + '</ul></details>';
-    h += '</div>';
-  });
-  return h;
-}
-document.addEventListener("input", function (e) {
-  var el = e.target; if (!el || !el.getAttribute || el.getAttribute("data-ti") === null) return;
-  var c = state.cycles[+el.getAttribute("data-ti")]; if (!c) return;
-  c.info = c.info || {}; var v = el.value.trim(); if (v) c.info[el.getAttribute("data-tf")] = v; else delete c.info[el.getAttribute("data-tf")];
-  save();
-});
-document.addEventListener("click", function (e) {
-  var t = e.target && e.target.closest ? e.target.closest("[data-tedit],[data-tdone]") : null; if (!t) return;
-  tripEdit = t.hasAttribute("data-tedit") ? +t.getAttribute("data-tedit") : -1; render();
-  var x = document.getElementById("trips"); if (x) x.scrollIntoView({ block: "start" });
-});
-window.addEventListener("load", function () { if (location.hash === "#trips") setTimeout(function () { var x = document.getElementById("trips"); if (x) x.scrollIntoView({ block: "start" }); }, 50); });
 function render() {
   noExt();
   renderedDay = isoD(new Date());
@@ -1109,7 +1056,6 @@ function render() {
   var mRep = h.length;
   h += '<details class="wrep" id="wrep"' + (weekOpen ? ' open' : '') + '><summary>Отчёт недели · по желанию</summary><p class="meta">Если хочешь, отправь Алексу короткий отчёт. Тренировки и ступени подставятся сами, допиши пару слов. Текст никуда не уходит без тебя: кнопка скопирует его и откроет Telegram.</p><p class="meta"><b>За 7 дней отмечено: ' + recent.length + '</b></p><label class="meta" for="weekNote">Как прошла неделя? Что было трудно, как самочувствие?</label><textarea id="weekNote" rows="3">' + esc(weekNote) + '</textarea><div class="actions"><button class="btn main" id="wrSend" type="button">Скопировать и открыть Telegram</button><button class="btn" id="wrCopy" type="button">Только скопировать</button><span class="tip" id="wrTip" aria-live="polite"></span></div></details>';
   var mHist = h.length;
-  if (state.cycles && state.cycles.length) h += tripsHtml();
   /* Порядок экрана: где я сейчас → неделя → отчёт → календарь → действия → история */
   var sum = "";
   if (lay && trip && left > 0) {
