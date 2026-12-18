@@ -684,6 +684,8 @@ function importSrs() {
   ZONES.forEach(function (z) { state.z[z.id] = String(Math.round(src.zones[z.id] * 10) / 10); });
   if (typeof src.prev === "number") state.srs0 = String(src.prev);
   state.ext = !!src.ext; state.red = !!src.red; state.bsLow = typeof src.b === "number" ? src.b === 0 : !!state.bsLow; state.zAt = src.at || Date.now(); state.zSrs = true;
+  /* Пересдал после трипа: «Back on track» закрываем, новый цикл считается от этого замера */
+  if (state.justReturned) { state.justReturned = false; state.baseZ = null; }
   if (!state.start) state.start = isoD(dayStart(new Date())); /* старт подготовки = день первого SRS, чтобы фазы не съезжали */
   save();
   try { if (m && history.replaceState) history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
