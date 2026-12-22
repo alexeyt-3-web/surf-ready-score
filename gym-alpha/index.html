@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gym Edition · альфа</title>
+<meta name="claude:search" content="Журнал альфа-теста зальной версии программы сухих тренировок для серферов: сессия дня с ориентиром замен на зал, ввод весов и повторов, ощущения, лента прошлых сессий и динамика весов. Светлая страница в фирменных цветах.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../logo/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../logo/apple-touch-icon.png">
+<link rel="manifest" href="/surf-ready-score/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="eat sleep surf">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дневник тренера, коротко. IDEA: тренировочный блокнот с вклеенной карточкой сессии.
+   PICTURE: тёмная полоса «сегодня» + список упражнений, зальные выделены манго. COLOUR: слоновая кость, тёмно-зелёный, манго, шалфей.
+   TYPE: Manrope / Onest. LAYOUT: одна колонка до 600px. */
+:root{color-scheme:light;--bg:#FBF9F0;--ink:#17302A;--mut:#5d6e68;--mango:#FFA51F;--mlt:#FFF1DA;--sage:#D2EDE0;--sg2:#3E9B72;--line:#e5e0d0;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,system-ui,sans-serif;margin:0;line-height:1.15}
+.wrap{max-width:600px;margin:0 auto;padding:14px 16px 70px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+.btn{background:var(--mango);border-color:var(--mango);font-weight:700}
+.mut{color:var(--mut);font-size:14px}
+.essbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 0 12px}.esslogo{display:block;line-height:0}.esslogo img{height:18px;width:auto}.essme{width:40px;height:40px;border-radius:50%;border:1.5px solid #17302A;display:grid;place-items:center;color:#17302A;text-decoration:none;flex:none}
+#gate{max-width:360px;margin:40px auto;text-align:center}#gate input{font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;width:100%;margin:12px 0 8px;text-align:center}#gate .btn{width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="essbar"><a class="esslogo" href="../home/" aria-label="eat sleep surf, на главную"><img src="../logo/logo-line.svg" alt="eat sleep surf"></a><a class="essme" href="../cabinet/" aria-label="Мой кабинет" title="Мой кабинет"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.8 7.2-4.8s5.9 1.6 7.2 4.8"/></svg></a></div>
+<div id="gate" hidden><h2>Только для автора</h2><p class="mut">Альфа-тест зальной версии.</p><input id="gpw" type="password" inputmode="numeric" placeholder="Пароль" autocomplete="off"><button class="btn" id="gok" type="button">Войти</button><p class="mut" id="gtip" aria-live="polite"></p></div>
+<div id="app">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.top h1{font-size:22px}.tag{font-size:12px;background:var(--sage);padding:3px 9px;border-radius:99px;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#efeadb;border-radius:14px;padding:4px;margin-bottom:14px;position:sticky;top:0;z-index:5}
+.tabs button{min-height:40px;border:0;background:none;border-radius:10px;font-weight:600;font-size:14px;padding:0 4px}
+.tabs button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.demo{background:var(--mlt);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{min-height:34px;font-size:13px;padding:0 10px}.chips button.on{background:var(--ink);color:#FBF9F0;border-color:var(--ink)}
+</style>
+<header class="top"><h1>Gym Edition · журнал</h1><span class="tag">альфа</span></header>
+<nav class="tabs" role="tablist"><button data-tab="today" class="on">Сегодня</button><button data-tab="log">Журнал</button><button data-tab="w">Веса</button><button data-tab="map">Карта</button></nav>
+
+<style>
+.now{background:var(--ink);color:#FBF9F0;border-radius:18px;padding:16px 18px}
+.now .l{font-size:13px;opacity:.75}.now h2{font-size:26px;margin-top:2px}
+.now .s{font-size:14px;opacity:.85;margin-top:4px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}
+.it.gym{border-color:var(--mango);background:linear-gradient(0deg,#fff,#fff) padding-box}
+.it.gym .src{background:var(--mango)}
+.it.own .src{background:var(--sage)}
+.it.off{opacity:.5}.it.off .nm{text-decoration:line-through}
+.hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.src{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:#ece8da;margin-bottom:3px}
+.nm{font-weight:600}.ds{font-size:14px;color:var(--mut)}
+.rep{font-size:13px;color:var(--mut);margin-top:2px}.rep s{opacity:.8}
+.why{font-size:13px;color:var(--mut);margin-top:4px}
+.ic{display:flex;gap:4px;flex:none}.ic button{min-height:36px;min-width:36px;padding:0 8px;font-size:15px}
+.sets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.sets input{width:62px;min-height:38px;border:1px solid var(--line);border-radius:9px;padding:0 8px;font-size:16px;text-align:center;background:var(--bg)}
+.sets .x{color:var(--mut)}
+.set{display:flex;align-items:center;gap:3px;background:var(--bg);border-radius:10px;padding:2px 4px}
+.prev{font-size:13px;color:var(--sg2);margin-top:6px}
+.ren{display:flex;gap:6px;margin-top:8px}.ren input{flex:1;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px}
+.add{margin-top:10px;width:100%;border-style:dashed;background:transparent;font-weight:600}
+.fin{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+.fin label{display:block;font-size:14px;color:var(--mut);margin-top:8px}
+.fin textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;margin-top:4px;background:var(--bg)}
+.fin .btn{width:100%;margin-top:12px}
+.ok{color:var(--sg2);font-weight:600;font-size:14px;margin-top:8px}
+</style>
+<section id="v-today"></section>
+
+<style>
+.ent{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.ent summary{cursor:pointer;list-style:none}.ent summary::-webkit-details-marker{display:none}
+.ent .d{font-weight:700}.ent ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+.ent .f{font-size:14px;margin-top:6px}
+.dif{font-size:12px;border-radius:99px;padding:1px 7px;margin-left:4px;background:var(--mlt)}
+.wrow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:46px;margin-top:8px}
+.bars i{flex:1;max-width:26px;background:var(--mango);border-radius:4px 4px 0 0;min-height:3px}
+.exp textarea{width:100%;height:150px;font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px}
+.empty{color:var(--mut);padding:20px 0;text-align:center}
+</style>
+<section id="v-log" hidden></section>
+<section id="v-w" hidden></section>
+
+<style>
+.mp{overflow-x:auto;margin-top:8px}
+.mp table{border-collapse:collapse;font-size:13px;min-width:520px;background:var(--card)}
+.mp th,.mp td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+.mp th{background:#f3efe2;font-family:Manrope,sans-serif}
+.mp td b{color:#9a5a00}
+.ph{font-size:14px;margin-top:12px}
+</style>
+<section id="v-map" hidden></section>
+
+</div>
+<p class="mut" style="margin-top:24px">Альфа-тест: только для автора. Журнал хранится только на этом устройстве — раз в неделю копируй его в Telegram. Самопроверка, не диагностика.</p>
+</div>
+
+<script>
+{
+const KEY='ess-gym-alpha-v1';
+const PH={FS:'Flat Spell',BS:'Building Swell',PS:'Peak Set',GO:'Glass Off'};
+const PHSHORT={FS:'объём и освоение движения',BS:'основная сила, тяжелее',PS:'мощность и поддержание, без новых тяжёлых',GO:'тейпер: только поддержание, ничего нового'};
+/* Сессии Trips — как их сейчас выдаёт планировщик (пример: уровни «Базовый»/«Лёгкий») */
+const TRIPS={"FS":{"A":[["Общая база","Rib Stack Hold","Базовый"],["Общая база","Rib Stack Raises (Y/T/W)","Базовый"],["Общая база","Pallof press","Базовый"],["Гребля","Rib Stack Paddle · Pull","Базовый"],["Тейк-оф","Rib Stack Push-up","Лёгкий"],["Баланс","Реактивный баланс · руки и корпус","Лёгкий"],["Общая база","Rib Stack Row","Базовый"]],"B":[["Общая база","Bird Dog","Базовый"],["Общая база","Rib Stack Row","Базовый"],["Общая база","Ротация грудной клетки относительно таза","Базовый"],["Гребля","Rib Stack Paddle · Catch","Базовый"],["Тейк-оф","Rib Stack Arch","Лёгкий"],["Баланс","Полная стойка + Tail/Nose","Лёгкий"],["Общая база","Асимметричный изометрический присед","Базовый"]],"C":[["Общая база","Rib Stack Extension","Базовый"],["Общая база","Мобильность ТБС (PAILs/RAILs)","Базовый"],["Общая база","Асимметричный изометрический присед","Базовый"],["Гребля","Rib Stack Paddle · Endurance","Базовый"],["Тейк-оф","Longboard Pop-up","Лёгкий"],["Баланс","Y Balance","Лёгкий"],["Общая база","Surf-Burpee","Базовый"]]},"BS":{"A":[["Общая база","Rib Stack Hold","Базовый"],["Общая база","Rib Stack Raises (Y/T/W)","Базовый"],["Общая база","Pallof press","Базовый"],["Гребля","Rib Stack Paddle · Pull","Базовый"],["Гребля","Rib Stack Paddle · Endurance","Базовый"],["Тейк-оф","Rib Stack Arch","Лёгкий"],["Общая база","Rib Stack Row","Базовый"]],"B":[["Общая база","Bird Dog","Базовый"],["Общая база","Rib Stack Row","Базовый"],["Общая база","Ротация грудной клетки относительно таза","Базовый"],["Гребля","Rib Stack Paddle · Catch","Базовый"],["Тейк-оф","Rib Stack Push-up","Лёгкий"],["Баланс","Реактивный баланс · руки и корпус","Лёгкий"],["Общая база","Асимметричный изометрический присед","Базовый"]],"C":[["Общая база","Rib Stack Extension","Базовый"],["Общая база","Мобильность ТБС (PAILs/RAILs)","Базовый"],["Общая база","Асимметричный изометрический присед","Базовый"],["Гребля","Rib Stack Paddle · Pull","Базовый"],["Гребля","Rib Stack Paddle · Endurance","Базовый"],["Тейк-оф","Rib Stack Arch","Лёгкий"],["Общая база","Surf-Burpee","Базовый"]]},"PS":{"A":[["Общая база","Мобильность ТБС (PAILs/RAILs)","Базовый"],["Общая база","Rib Stack Raises (Y/T/W)","Базовый"],["Тейк-оф","Longboard Pop-up","Лёгкий"],["Тейк-оф","Rib Stack Arch","Лёгкий"],["Баланс","Полная стойка + Tail/Nose","Лёгкий"],["Баланс","Y Balance","Лёгкий"],["Общая база","Surf-Burpee","Базовый"]],"B":[["Общая база","Rib Stack Hold","Базовый"],["Гребля","Rib Stack Paddle · Pull","Базовый"],["Тейк-оф","Rib Stack Arch","Лёгкий"],["Общая база","Rib Stack Raises (Y/T/W)","Базовый"],["Баланс","Реактивный баланс · руки и корпус","Лёгкий"],["Баланс","Ловля в подсед","Лёгкий"],["Общая база","Rib Stack Row","Базовый"]],"C":[["Общая база","Bird Dog","Базовый"],["Общая база","Pallof press","Базовый"],["Тейк-оф","Longboard Pop-up","Лёгкий"],["Тейк-оф","Rib Stack Arch","Лёгкий"],["Баланс","Полная стойка + Tail/Nose","Лёгкий"],["Баланс","Y Balance","Лёгкий"],["Общая база","Асимметричный изометрический присед","Базовый"]]},"GO":{"A":[["Общая база","Rib Stack Hold","Базовый"],["Общая база","Мобильность ТБС (PAILs/RAILs)","Базовый"],["Общая база","Rib Stack Raises (Y/T/W)","Базовый"],["Тейк-оф","Longboard Pop-up","Лёгкий"],["Баланс","Реактивный баланс · руки и корпус","Лёгкий"],["Тейк-оф","Rib Stack Arch","Лёгкий"]],"B":[["Общая база","Bird Dog","Базовый"],["Баланс","Полная стойка + Tail/Nose","Лёгкий"],["Гребля","Rib Stack Paddle · Catch","Базовый"],["Тейк-оф","Longboard Pop-up","Лёгкий"],["Баланс","Ловля в подсед","Лёгкий"],["Баланс","Y Balance","Лёгкий"]],"C":[["Общая база","Rib Stack Extension","Базовый"],["Общая база","Мобильность ТБС (PAILs/RAILs)","Базовый"],["Общая база","Rib Stack Row","Базовый"],["Тейк-оф","Longboard Pop-up","Лёгкий"],["Баланс","Реактивный баланс · руки и корпус","Лёгкий"],["Тейк-оф","Rib Stack Arch","Лёгкий"]]}};
+/* Зальный ориентир (черновик Claude): [заменяет, упражнение, семейство, доза, зачем] */
+const D={FS:'3×10–12, запас 3 повтора',BS:'4×6–8, запас 2 повтора',PS:'3×5, лёгкий вес, максимально быстро, полный отдых',GO:'2×6, лёгкий вес, запас 4+'};
+const GYM={
+ FS:{A:[['Rib Stack Row','Тяга гантели одной рукой на лавке','Тяга',D.FS,'Тяга уже есть в Paddle · Pull, здесь — рабочий вес и одна рука.'],['Реактивный баланс · руки и корпус','Боковой выпад с гантелью перед собой','Ноги, фронтальная плоскость',D.FS+' на сторону','Баланс в неделе остаётся в B и C.']],
+     B:[['Bird Dog','Румынская тяга в разножке с гантелью','Таз',D.FS+' на сторону','Задняя цепь под весом вместо низкопороговой.'],['Rib Stack Row','Жим гантелей поочерёдно','Жим',D.FS+' сумма','Тяга уже была в A.']],
+     C:[['Rib Stack Extension','Болгарский выпад','Ноги',D.FS+' на сторону','Сила передней ноги.'],[null,'Фермерская проходка одной рукой','Корпус, боковой наклон','3×30 м на сторону','Добавка, ничего не убирает.']]},
+ BS:{A:[['Rib Stack Row','Тяга гантели одной рукой на лавке','Тяга',D.BS+' на сторону','Тяжелее, чем во Flat Spell.'],['Rib Stack Hold','Присед с гантелью у груди','Ноги, двусторонний',D.BS,'Основная сила ног перед трипом.']],
+     B:[['Bird Dog','Румынская тяга в разножке с гантелью','Таз',D.BS+' на сторону',''],['Rib Stack Row','Жим гантелей поочерёдно','Жим',D.BS+' сумма','']],
+     C:[['Rib Stack Extension','Болгарский выпад','Ноги',D.BS+' на сторону',''],[null,'Фермерская проходка одной рукой','Корпус, боковой наклон','3×30 м на сторону, тяжелее','']]},
+ PS:{A:[['Rib Stack Raises (Y/T/W)','Броски медбола в стену с ротацией','Ротационная мощность','3×6 на сторону, максимально быстро','Мощность для поворота.']],
+     B:[['Rib Stack Row','Тяга гантели одной рукой, взрывно вверх','Тяга, мощность',D.PS+' на сторону','Сила держится скоростью, не тяжестью.']],
+     C:[['Bird Dog','Запрыгивания на тумбу','Упругость','3×5, умеренная высота, полный отдых','Прыжки малым объёмом.']]},
+ GO:{A:[],B:[],C:[['Rib Stack Row','Тяга гантели одной рукой на лавке','Тяга, поддержание',D.GO+' на сторону','Только знакомое упражнение, ничего нового.']]}
+};
+const OPT={FS:1,BS:1,PS:1,GO:0};
+let S=load(),tab='today',demoPh='FS',demoSs='A',cur=null,saved=false;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.log)return s}catch(e){}return{log:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const ru=s=>{const[a,b,c]=s.split('-').map(Number);return c+' '+['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][b-1]};
+/* Откуда берём фазу и сессию: в альфе на сайте — из планировщика; в превью — пример */
+const PHC={"Flat Spell":"FS","Building Swell":"BS","Peak Set":"PS","Glass Off":"GO"};
+const LV={R2:"Старт",R1:"Лёгкий",Base:"Базовый",P1:"Сильный",P2:"Пиковый"};
+function live(){try{const t=JSON.parse(localStorage.getItem('ess-today'));if(t&&PHC[t.phase]&&t.session&&t.items&&t.items.length)return t}catch(e){}return null}
+let manual=false;
+function ctx(){const t=live();if(t&&!manual){let days=null;if(t.trip){const[a,b,c]=t.trip.split('-').map(Number);days=Math.round((new Date(a,b-1,c)-new Date(new Date().toDateString()))/864e5)}
+ return{ph:PHC[t.phase],ss:t.session,days:days,items:t.items.map(x=>[x[0],x[1],LV[x[2]]||x[2]||'']),old:t.date!==today()}}
+ return{ph:demoPh,ss:demoSs,days:null,demo:true}}
+function blankSets(d){const m=(d||'').match(/(\d)×/);const n=m?+m[1]:3;return Array.from({length:n},()=>({w:'',r:''}))}
+function plan(ph,ss,src){
+ const g=GYM[ph][ss],used={};
+ const items=[];
+ const base=n=>n.split(' · ')[0].split(' (')[0].trim();
+ (src||TRIPS[ph][ss]).forEach(t=>{const r=g.find(x=>x[0]&&!used[x[1]]&&(x[0]===t[1]||base(x[0])===base(t[1])));if(r)used[r[1]]=1;
+  if(r)items.push({src:'gym',name:r[1],fam:r[2],dose:r[3],why:r[4],instead:t[1],plan:'replace',sets:blankSets(r[3])});
+  else items.push({src:'trips',name:t[1],mod:t[0],step:t[2],plan:'keep'})});
+ g.filter(x=>!x[0]||!used[x[1]]).forEach(x=>items.push({src:'gym',name:x[1],fam:x[2],dose:x[3],why:x[4],plan:'add',sets:blankSets(x[3]),instead:x[0]?null:null}));
+ if(OPT[ph])items.push({src:'own',name:'По желанию: руки',dose:'что хочется, 2–3 подхода',plan:'opt',sets:[],optional:true});
+ return items;
+}
+function fresh(){const c=ctx();cur={date:today(),ph:c.ph,ss:c.ss,items:plan(c.ph,c.ss,c.items),feel:'',prevB:''};saved=false}
+function last(name){for(let i=S.log.length-1;i>=0;i--){const it=S.log[i].items.find(x=>x.name===name&&x.sets&&x.sets.some(s=>s.w||s.r));if(it)return{date:S.log[i].date,sets:it.sets.filter(s=>s.w||s.r)}}return null}
+const setTxt=s=>s.map(x=>(x.w?x.w+' кг':'')+(x.w&&x.r?' × ':'')+(x.r||'')).join(', ');
+function rToday(){
+ const c=ctx();if(!cur||cur.ph!==c.ph||cur.ss!==c.ss)fresh();
+ let h='';
+ if(c.demo||manual){h+='<div class="demo">'+(live()&&manual?'<b>Ручной выбор.</b> <button data-auto="1" style="min-height:32px;font-size:13px">Вернуть из планировщика</button>':'<b>Планировщик пока не передал сессию.</b> Открой <a href="../trips-planner/">планировщик</a>, потом вернись сюда. Или выбери вручную:')+'<div class="chips">'+Object.keys(PH).map(k=>'<button data-ph="'+k+'" class="'+(k===demoPh?'on':'')+'">'+PH[k]+'</button>').join('')+'</div><div class="chips">'+['A','B','C'].map(k=>'<button data-ss="'+k+'" class="'+(k===demoSs?'on':'')+'">Сессия '+k+'</button>').join('')+'</div></div>';}
+ else h+=(c.old?'<div class="demo">Сессия из планировщика за прошлый день. Открой <a href="../trips-planner/">планировщик</a>, чтобы обновить. </div>':'')+'<div class="chips" style="margin:0 0 8px"><button data-man="1">Выбрать сессию вручную</button></div>';
+ h+='<div class="now"><div class="l">Сегодня · '+ru(cur.date)+(c.days!=null?' · '+c.days+' дн. до вылета':'')+'</div><h2>'+PH[cur.ph]+' · Сессия '+cur.ss+'</h2><div class="s">Зал в этой фазе: '+PHSHORT[cur.ph]+'</div></div>';
+ cur.items.forEach((it,i)=>{
+  const off=it.status==='skip'||(it.optional&&it.status!=='done'&&!it.sets.some(s=>s.w||s.r));
+  const lab=it.src==='gym'?'Зал':it.src==='own'?'Своё':it.mod||'Trips';
+  h+='<div class="it '+it.src+(it.status==='skip'?' off':'')+'"><div class="hd"><div><span class="src">'+esc(lab)+'</span><div class="nm">'+esc(it.name)+(it.step?' <span class="ds">· '+esc(it.step)+'</span>':'')+'</div>';
+  if(it.dose)h+='<div class="ds">'+esc(it.dose)+'</div>';
+  if(it.instead)h+='<div class="rep">вместо <s>'+esc(it.instead)+'</s></div>';
+  if(it.renamedFrom)h+='<div class="rep">в ориентире было: '+esc(it.renamedFrom)+'</div>';
+  if(it.why)h+='<div class="why">'+esc(it.why)+'</div>';
+  h+='</div><div class="ic"><button data-ren="'+i+'" aria-label="Заменить">⇄</button><button data-skip="'+i+'" aria-label="'+(it.status==='skip'?'Вернуть':'Убрать')+'">'+(it.status==='skip'?'↺':'✕')+'</button></div></div>';
+  if(it.renaming)h+='<div class="ren"><input data-rn="'+i+'" value="'+esc(it.name)+'" placeholder="Чем заменил"><button class="btn" data-rok="'+i+'">ОК</button></div>';
+  if(it.sets&&it.status!=='skip'){
+   h+='<div class="sets">'+it.sets.map((s,j)=>'<span class="set"><input inputmode="decimal" placeholder="кг" data-w="'+i+'.'+j+'" value="'+esc(s.w||'')+'"><span class="x">×</span><input inputmode="numeric" placeholder="повт" data-r="'+i+'.'+j+'" value="'+esc(s.r||'')+'"></span>').join('')+'<button data-addset="'+i+'">+ подход</button></div>';
+   const p=last(it.name);if(p)h+='<div class="prev">В прошлый раз ('+ru(p.date)+'): '+esc(setTxt(p.sets))+'</div>';
+  }
+  h+='</div>';
+ });
+ h+='<button class="add" data-addex="1">+ добавить упражнение</button>';
+ h+='<div class="fin"><b>После сессии</b><label>Ощущения одной строкой<textarea data-feel="1" placeholder="Не устал, ноги приятно забиты, гребля в Paddle · Pull шла легко">'+esc(cur.feel)+'</textarea></label>';
+ if(cur.ss!=='A')h+='<label>Как ты подошёл к навыкам (баланс, тейк-офф, гребля) после прошлой зальной сессии?<textarea data-prevb="1" placeholder="Ноги тяжёлые, баланс плыл первые подходы">'+esc(cur.prevB)+'</textarea></label>';
+ h+='<button class="btn" data-save="1">Сохранить сессию в журнал</button>'+(saved?'<div class="ok">Сохранено. Сессия в журнале.</div>':'')+'</div>';
+ document.getElementById('v-today').innerHTML=h;
+}
+function diffOf(e){const n={rep:0,add:0,skip:0};e.items.forEach(x=>{if(x.status==='skip')n.skip++;else if(x.renamedFrom)n.rep++;else if(x.plan==='own')n.add++});return n}
+function rLog(){
+ let h='<h2 style="font-size:20px">Журнал наблюдений</h2><p class="mut">Что сделано на самом деле и чем это отличалось от ориентира.</p>';
+ if(!S.log.length)h+='<div class="empty">Пока пусто. Сохрани первую сессию на вкладке «Сегодня».</div>';
+ S.log.slice().reverse().forEach(e=>{const n=diffOf(e);
+  h+='<details class="ent"><summary><span class="d">'+ru(e.date)+' · '+PH[e.ph]+' · '+e.ss+'</span>'+(n.rep?'<span class="dif">заменил '+n.rep+'</span>':'')+(n.skip?'<span class="dif">убрал '+n.skip+'</span>':'')+(n.add?'<span class="dif">добавил '+n.add+'</span>':'')+(e.feel?'<div class="f">'+esc(e.feel)+'</div>':'')+'</summary><ul>'+e.items.filter(x=>x.status!=='skip'&&!(x.optional&&!(x.sets||[]).some(s=>s.w||s.r))).map(x=>'<li>'+esc(x.name)+(x.sets&&x.sets.some(s=>s.w||s.r)?': '+esc(setTxt(x.sets.filter(s=>s.w||s.r))):'')+(x.renamedFrom?' <i>(вместо «'+esc(x.renamedFrom)+'»)</i>':'')+'</li>').join('')+'</ul>'+(e.prevB?'<div class="f">Навыки после зала: '+esc(e.prevB)+'</div>':'')+'</details>'});
+ h+='<div class="exp" style="margin-top:18px"><b>Отправить Claude</b><div class="chips"><button data-copy="1">Скопировать журнал</button></div><textarea id="expt" readonly>'+esc(exportTxt())+'</textarea></div>';
+ document.getElementById('v-log').innerHTML=h;
+}
+function exportTxt(){return S.log.map(e=>e.date+' · '+PH[e.ph]+' · '+e.ss+'\n'+e.items.map(x=>(x.status==='skip'?'  ✕ ':x.renamedFrom?'  ⇄ ':x.plan==='own'?'  + ':'  · ')+x.name+(x.renamedFrom?' (ориентир: '+x.renamedFrom+')':'')+(x.sets&&x.sets.some(s=>s.w||s.r)?' — '+setTxt(x.sets.filter(s=>s.w||s.r)):'')).join('\n')+(e.feel?'\n  Ощущения: '+e.feel:'')+(e.prevB?'\n  Навыки после зала: '+e.prevB:'')).join('\n\n')}
+function rW(){
+ const m={};S.log.forEach(e=>e.items.forEach(x=>{if(x.status==='skip'||!x.sets)return;const ws=x.sets.map(s=>parseFloat(String(s.w).replace(',','.'))).filter(v=>v>0);if(!ws.length)return;(m[x.name]=m[x.name]||[]).push({d:e.date,w:Math.max(...ws),t:setTxt(x.sets.filter(s=>s.w||s.r))})}));
+ let h='<h2 style="font-size:20px">Веса</h2><p class="mut">Максимальный вес за сессию по каждому зальному упражнению.</p>';
+ const ks=Object.keys(m);if(!ks.length)h+='<div class="empty">Появится, когда впишешь веса хотя бы в одну сессию.</div>';
+ ks.forEach(k=>{const a=m[k],mx=Math.max(...a.map(x=>x.w));const l=a[a.length-1];
+  h+='<div class="wrow"><div class="nm">'+esc(k)+'</div><div class="ds">последний раз '+ru(l.d)+': '+esc(l.t)+'</div><div class="bars">'+a.slice(-12).map(x=>'<i style="height:'+Math.max(6,Math.round(x.w/mx*100))+'%" title="'+esc(ru(x.d)+': '+x.w+' кг')+'"></i>').join('')+'</div></div>'});
+ document.getElementById('v-w').innerHTML=h;
+}
+function rMap(){
+ let h='<h2 style="font-size:20px">Карта замен</h2><p class="mut">Ориентир по фазам. Ты правишь его в зале, журнал покажет, к чему мы придём. Проверочный вопрос: если зал занял место упражнения, где на этой неделе осталась его задача?</p>';
+ Object.keys(PH).forEach(p=>{h+='<div class="ph"><b>'+PH[p]+'</b> — '+PHSHORT[p]+'</div><div class="mp"><table><tr><th>Сессия</th><th>Убираем из Trips</th><th>Зал</th><th>Доза</th></tr>';
+  ['A','B','C'].forEach(s=>{const g=GYM[p][s];if(!g.length){h+='<tr><td>'+s+'</td><td colspan="3">без зала, сессия Trips целиком</td></tr>';return}
+   g.forEach((x,i)=>h+='<tr><td>'+(i?'':s)+'</td><td>'+(x[0]?esc(x[0]):'— (добавка)')+'</td><td><b>'+esc(x[1])+'</b><br>'+esc(x[2])+'</td><td>'+esc(x[3])+'</td></tr>')});
+  h+='</table></div>'});
+ document.getElementById('v-map').innerHTML=h;
+}
+function render(){['today','log','w','map'].forEach(t=>document.getElementById('v-'+t).hidden=t!==tab);document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ if(tab==='today')rToday();else if(tab==='log')rLog();else if(tab==='w')rW();else rMap()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.tab){tab=D.tab;render();window.scrollTo(0,0);return}
+ if(D.ph){demoPh=D.ph;cur=null}
+ else if(D.man){manual=true;const c0=ctx();demoPh=cur?cur.ph:demoPh;demoSs=cur?cur.ss:demoSs;cur=null}
+ else if(D.auto){manual=false;cur=null}
+ else if(D.ss){demoSs=D.ss;cur=null}
+ else if(D.skip!==undefined){const it=cur.items[+D.skip];it.status=it.status==='skip'?'':'skip';if(it.optional&&it.status!=='skip')it.status='done'}
+ else if(D.ren!==undefined){const it=cur.items[+D.ren];it.renaming=!it.renaming}
+ else if(D.rok!==undefined){const i=+D.rok,it=cur.items[i],v=document.querySelector('[data-rn="'+i+'"]').value.trim();if(v&&v!==it.name){if(!it.renamedFrom)it.renamedFrom=it.name;it.name=v;if(!it.sets)it.sets=[{w:'',r:''}];if(it.src==='trips')it.src='gym'}it.renaming=false}
+ else if(D.addset!==undefined){const it=cur.items[+D.addset];const ls=it.sets[it.sets.length-1];it.sets.push({w:ls?ls.w:'',r:ls?ls.r:''});if(it.optional)it.status='done'}
+ else if(D.addex){cur.items.push({src:'own',name:'Новое упражнение',plan:'own',sets:[{w:'',r:''}],renaming:true})}
+ else if(D.save){cur.items.forEach(x=>delete x.renaming);const rec=JSON.parse(JSON.stringify(cur));const i=S.log.findIndex(x=>x.date===rec.date&&x.ss===rec.ss&&x.ph===rec.ph);if(i>=0)S.log[i]=rec;else S.log.push(rec);save();saved=true}
+ else if(D.copy){const t=document.getElementById('expt');try{navigator.clipboard.writeText(t.value);b.textContent='Скопировано'}catch(x){t.select()}return}
+ else return;
+ if(tab==='today'){if(!D.save)saved=false;rToday()}else render()});
+document.addEventListener('input',e=>{const t=e.target,D=t.dataset;if(!cur)return;
+ if(D.w||D.r){const[i,j]=(D.w||D.r).split('.').map(Number);const it=cur.items[i];it.sets[j][D.w?'w':'r']=t.value.trim();if(it.optional&&t.value)it.status='done';saved=false}
+ else if(D.feel)cur.feel=t.value;else if(D.prevb)cur.prevB=t.value;
+ else if(D.rn!==undefined)return});
+function gate(){let ok=false;try{ok=localStorage.getItem('ess-alpha')==='1'}catch(e){}document.getElementById('gate').hidden=ok;document.getElementById('app').hidden=!ok;if(ok)render()}
+document.getElementById('gok').onclick=()=>{if(document.getElementById('gpw').value.trim()==='1234'){try{localStorage.setItem('ess-alpha','1')}catch(e){}gate()}else document.getElementById('gtip').textContent='Неверный пароль.'};
+gate();
+}
+</script>
+<script src="../menu.js"></script>
+</body>
+</html>

@@ -235,7 +235,7 @@ details.fold .card { margin-top: 10px; }
 
 
 
-  <footer>Eat-Sleep-Surf. Самопроверка, а не диагностика. <a href="../privacy/">Данные и приватность</a> · <a href="https://t.me/alexeyt3" target="_blank" rel="noopener">Написать Алексу</a></footer>
+  <footer>Eat-Sleep-Surf. Самопроверка, а не диагностика. <a href="../privacy/">Данные и приватность</a> · <a href="https://t.me/alexeyt3" target="_blank" rel="noopener">Написать Алексу</a><br><button type="button" id="authorIn" style="background:none;border:0;padding:8px 0;color:inherit;opacity:.45;font:inherit;font-size:12px;cursor:pointer">Вход для автора</button><span id="authorBox" hidden><input id="authorPw" type="password" inputmode="numeric" autocomplete="off" placeholder="Пароль" style="font-size:16px;width:110px;padding:6px 8px;border:1px solid #ccc;border-radius:8px"> <button type="button" id="authorOk" style="font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid #17302A;background:none;color:inherit">Войти</button> <span id="authorTip" aria-live="polite" style="font-size:13px"></span></span></footer>
 </div>
 
 <script>
@@ -593,6 +593,18 @@ document.addEventListener("change", function (e) {
 document.addEventListener("toggle", function (e) { if (e.target && e.target.id === "levels") levelsOpen = e.target.open; }, true);
 function openHash() { var id = location.hash.slice(1), el = id && document.getElementById(id); if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView({ block: "start" }); } }
 window.addEventListener("hashchange", openHash); openHash();
+})();
+</script>
+<script>
+(function () {
+  var b = document.getElementById("authorIn"); if (!b) return;
+  function done() { document.getElementById("authorTip").textContent = "Готово: в меню ☰ появился «Зал · альфа»."; }
+  b.onclick = function () { var box = document.getElementById("authorBox"); box.hidden = !box.hidden; if (!box.hidden) document.getElementById("authorPw").focus(); };
+  document.getElementById("authorOk").onclick = function () {
+    var v = document.getElementById("authorPw").value.trim(), t = document.getElementById("authorTip");
+    if (v === "1234") { try { localStorage.setItem("ess-alpha", "1"); } catch (e) {} done(); setTimeout(function () { location.reload(); }, 900); }
+    else t.textContent = "Неверный пароль.";
+  };
 })();
 </script>
 <script src="../install.js"></script>

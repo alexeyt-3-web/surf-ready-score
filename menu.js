@@ -23,6 +23,7 @@
     { t: "Данные и приватность", u: "privacy/" },
     { t: "Написать Алексу", d: "Telegram", ext: TG }
   ];
+  try { if (localStorage.getItem("ess-alpha") === "1") ITEMS.splice(ITEMS.length - 2, 0, { t: "Зал · альфа", d: "журнал Gym Edition, только для автора", u: "gym-alpha/" }); } catch (e) {}
   var here = location.pathname.replace(/index\.html$/, "");
 
   var css = document.createElement("style");
