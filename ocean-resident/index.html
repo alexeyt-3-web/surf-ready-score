@@ -23,9 +23,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .btn{background:var(--mango);border-color:var(--mango);color:#17302A;font-weight:600}
 .mut{color:var(--mut);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html.locked body>.wrap{display:none}
+#orgate{display:none;max-width:360px;margin:15vh auto 0;padding:0 16px;text-align:center}html.locked #orgate{display:block}
+#orgate h1{font-size:26px}#orgate input{font-size:16px;min-height:48px;width:100%;border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:16px 0 8px;text-align:center;background:#fff}#orgate .btn{width:100%}
 </style>
+<script>try{if(localStorage.getItem("ess-or-ok")!=="1")document.documentElement.classList.add("locked")}catch(e){}</script>
 </head>
 <body>
+<div id="orgate"><h1>Ocean resident</h1><p class="mut">Программа в разработке. Вход по паролю.</p><input id="orpw" type="password" inputmode="numeric" autocomplete="off" placeholder="Пароль"><button class="btn" id="orok" type="button">Войти</button><p class="mut" id="ortip" aria-live="polite"></p><p class="mut"><a href="../home/">На главную</a></p></div>
+<script>(function(){var b=document.getElementById("orok");function go(){if(document.getElementById("orpw").value.trim()==="0707"){try{localStorage.setItem("ess-or-ok","1")}catch(e){}document.documentElement.classList.remove("locked")}else document.getElementById("ortip").textContent="Неверный пароль."}b.onclick=go;document.getElementById("orpw").addEventListener("keydown",function(e){if(e.key==="Enter")go()})})();</script>
 <div class="wrap">
 
 <style>
