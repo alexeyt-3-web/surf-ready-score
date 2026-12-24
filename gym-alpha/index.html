@@ -116,22 +116,35 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 {
 const KEY='ess-gym-alpha-v1';
 const PH={FS:'Flat Spell',BS:'Building Swell',PS:'Peak Set',GO:'Glass Off'};
-const PHSHORT={FS:'объём и освоение движения',BS:'основная сила, тяжелее',PS:'мощность и поддержание, без новых тяжёлых',GO:'тейпер: только поддержание, ничего нового'};
+const PHSHORT={FS:'объём и освоение движений',BS:'основная сила; медбол и прыжки понемногу',PS:'взрывной цикл: сила тяжёлая, мощности больше всего',GO:'тейпер: домашняя сборка Trips + одно тяжёлое коротко'};
 /* Сессии Trips — как их сейчас выдаёт планировщик (пример: уровни «Базовый»/«Лёгкий») */
 const TRIPS={"FS":{"A":[["Общая база","Rib Stack Hold","Базовый"],["Общая база","Rib Stack Raises (Y/T/W)","Базовый"],["Общая база","Pallof press","Базовый"],["Гребля","Rib Stack Paddle · Pull","Базовый"],["Тейк-оф","Rib Stack Push-up","Лёгкий"],["Баланс","Реактивный баланс · руки и корпус","Лёгкий"],["Общая база","Rib Stack Row","Базовый"]],"B":[["Общая база","Bird Dog","Базовый"],["Общая база","Rib Stack Row","Базовый"],["Общая база","Ротация грудной клетки относительно таза","Базовый"],["Гребля","Rib Stack Paddle · Catch","Базовый"],["Тейк-оф","Rib Stack Arch","Лёгкий"],["Баланс","Полная стойка + Tail/Nose","Лёгкий"],["Общая база","Асимметричный изометрический присед","Базовый"]],"C":[["Общая база","Rib Stack Extension","Базовый"],["Общая база","Мобильность ТБС (PAILs/RAILs)","Базовый"],["Общая база","Асимметричный изометрический присед","Базовый"],["Гребля","Rib Stack Paddle · Endurance","Базовый"],["Тейк-оф","Longboard Pop-up","Лёгкий"],["Баланс","Y Balance","Лёгкий"],["Общая база","Surf-Burpee","Базовый"]]},"BS":{"A":[["Общая база","Rib Stack Hold","Базовый"],["Общая база","Rib Stack Raises (Y/T/W)","Базовый"],["Общая база","Pallof press","Базовый"],["Гребля","Rib Stack Paddle · Pull","Базовый"],["Гребля","Rib Stack Paddle · Endurance","Базовый"],["Тейк-оф","Rib Stack Arch","Лёгкий"],["Общая база","Rib Stack Row","Базовый"]],"B":[["Общая база","Bird Dog","Базовый"],["Общая база","Rib Stack Row","Базовый"],["Общая база","Ротация грудной клетки относительно таза","Базовый"],["Гребля","Rib Stack Paddle · Catch","Базовый"],["Тейк-оф","Rib Stack Push-up","Лёгкий"],["Баланс","Реактивный баланс · руки и корпус","Лёгкий"],["Общая база","Асимметричный изометрический присед","Базовый"]],"C":[["Общая база","Rib Stack Extension","Базовый"],["Общая база","Мобильность ТБС (PAILs/RAILs)","Базовый"],["Общая база","Асимметричный изометрический присед","Базовый"],["Гребля","Rib Stack Paddle · Pull","Базовый"],["Гребля","Rib Stack Paddle · Endurance","Базовый"],["Тейк-оф","Rib Stack Arch","Лёгкий"],["Общая база","Surf-Burpee","Базовый"]]},"PS":{"A":[["Общая база","Мобильность ТБС (PAILs/RAILs)","Базовый"],["Общая база","Rib Stack Raises (Y/T/W)","Базовый"],["Тейк-оф","Longboard Pop-up","Лёгкий"],["Тейк-оф","Rib Stack Arch","Лёгкий"],["Баланс","Полная стойка + Tail/Nose","Лёгкий"],["Баланс","Y Balance","Лёгкий"],["Общая база","Surf-Burpee","Базовый"]],"B":[["Общая база","Rib Stack Hold","Базовый"],["Гребля","Rib Stack Paddle · Pull","Базовый"],["Тейк-оф","Rib Stack Arch","Лёгкий"],["Общая база","Rib Stack Raises (Y/T/W)","Базовый"],["Баланс","Реактивный баланс · руки и корпус","Лёгкий"],["Баланс","Ловля в подсед","Лёгкий"],["Общая база","Rib Stack Row","Базовый"]],"C":[["Общая база","Bird Dog","Базовый"],["Общая база","Pallof press","Базовый"],["Тейк-оф","Longboard Pop-up","Лёгкий"],["Тейк-оф","Rib Stack Arch","Лёгкий"],["Баланс","Полная стойка + Tail/Nose","Лёгкий"],["Баланс","Y Balance","Лёгкий"],["Общая база","Асимметричный изометрический присед","Базовый"]]},"GO":{"A":[["Общая база","Rib Stack Hold","Базовый"],["Общая база","Мобильность ТБС (PAILs/RAILs)","Базовый"],["Общая база","Rib Stack Raises (Y/T/W)","Базовый"],["Тейк-оф","Longboard Pop-up","Лёгкий"],["Баланс","Реактивный баланс · руки и корпус","Лёгкий"],["Тейк-оф","Rib Stack Arch","Лёгкий"]],"B":[["Общая база","Bird Dog","Базовый"],["Баланс","Полная стойка + Tail/Nose","Лёгкий"],["Гребля","Rib Stack Paddle · Catch","Базовый"],["Тейк-оф","Longboard Pop-up","Лёгкий"],["Баланс","Ловля в подсед","Лёгкий"],["Баланс","Y Balance","Лёгкий"]],"C":[["Общая база","Rib Stack Extension","Базовый"],["Общая база","Мобильность ТБС (PAILs/RAILs)","Базовый"],["Общая база","Rib Stack Row","Базовый"],["Тейк-оф","Longboard Pop-up","Лёгкий"],["Баланс","Реактивный баланс · руки и корпус","Лёгкий"],["Тейк-оф","Rib Stack Arch","Лёгкий"]]}};
 /* Зальный ориентир (черновик Claude): [заменяет, упражнение, семейство, доза, зачем] */
-const D={FS:'3×10–12, запас 3 повтора',BS:'4×6–8, запас 2 повтора',PS:'3×5, лёгкий вес, максимально быстро, полный отдых',GO:'2×6, лёгкий вес, запас 4+'};
-const GYM={
- FS:{A:[['Rib Stack Row','Тяга гантели одной рукой на лавке','Тяга',D.FS,'Тяга уже есть в Paddle · Pull, здесь — рабочий вес и одна рука.'],['Реактивный баланс · руки и корпус','Боковой выпад с гантелью перед собой','Ноги, фронтальная плоскость',D.FS+' на сторону','Баланс в неделе остаётся в B и C.']],
-     B:[['Bird Dog','Румынская тяга в разножке с гантелью','Таз',D.FS+' на сторону','Задняя цепь под весом вместо низкопороговой.'],['Rib Stack Row','Жим гантелей поочерёдно','Жим',D.FS+' сумма','Тяга уже была в A.']],
-     C:[['Rib Stack Extension','Болгарский выпад','Ноги',D.FS+' на сторону','Сила передней ноги.'],[null,'Фермерская проходка одной рукой','Корпус, боковой наклон','3×30 м на сторону','Добавка, ничего не убирает.']]},
- BS:{A:[['Rib Stack Row','Тяга гантели одной рукой на лавке','Тяга',D.BS+' на сторону','Тяжелее, чем во Flat Spell.'],['Rib Stack Hold','Присед с гантелью у груди','Ноги, двусторонний',D.BS,'Основная сила ног перед трипом.']],
-     B:[['Bird Dog','Румынская тяга в разножке с гантелью','Таз',D.BS+' на сторону',''],['Rib Stack Row','Жим гантелей поочерёдно','Жим',D.BS+' сумма','']],
-     C:[['Rib Stack Extension','Болгарский выпад','Ноги',D.BS+' на сторону',''],[null,'Фермерская проходка одной рукой','Корпус, боковой наклон','3×30 м на сторону, тяжелее','']]},
- PS:{A:[['Rib Stack Raises (Y/T/W)','Броски медбола в стену с ротацией','Ротационная мощность','3×6 на сторону, максимально быстро','Мощность для поворота.']],
-     B:[['Rib Stack Row','Тяга гантели одной рукой, взрывно вверх','Тяга, мощность',D.PS+' на сторону','Сила держится скоростью, не тяжестью.']],
-     C:[['Bird Dog','Запрыгивания на тумбу','Упругость','3×5, умеренная высота, полный отдых','Прыжки малым объёмом.']]},
- GO:{A:[],B:[],C:[['Rib Stack Row','Тяга гантели одной рукой на лавке','Тяга, поддержание',D.GO+' на сторону','Только знакомое упражнение, ничего нового.']]}
+/* Карта Gym Edition, согласована с Алексом 24.12.2026.
+   REPL — «усилить»: та же задача с весом, встаёт на место упражнения Trips (кроме Glass Off).
+   ADD — «добавить» по фазам и сессиям; early:1 — взрывное, ставится сразу после активации. */
+const SD={FS:'3×10–12, запас 3 повтора',BS:'4×6–8, запас 2 повтора',PS:'3×3–6, вес не снижаем, подъём быстро, без отказа'};
+const REPL=[
+ ['Bird Dog','Bird Dog Row','колено и рука на скамье, противоположная нога назад. Ступени: малый/средний вес → большой → тяга + движение ногой'],
+ ['Rib Stack Row','Тяга двумя руками лёжа на наклонной скамье / Т-гриф','прогрессия по весу'],
+ ['Асимметричный изометрический присед','Сплит-присед в серф-стойке, гантель в одной руке','гантель в одной руке — дополнительная антиротация. Прогрессия по весу']
+];
+const ALT={'Rib Stack Raises (Y/T/W)':'Y/T/W на наклонной скамье','Pallof press':'Pallof на блоке','Ротация грудной клетки относительно таза':'Лэндмайн','Rib Stack Paddle · Pull':'Борцовские жгуты'};
+const ER=['Наружная ротация плеча','2×12–15, лёгко','профилактика плеча'];
+const G=(n,d,w,e)=>({n,d,w:w||'',e:e||0});
+const ADD={
+ FS:{A:[G('Боковой выпад','3×10 на сторону: без веса → гантель перед собой → шаг в сторону с гантелью'),G('Верхний блок / подтягивания','3×8–10, запас 3'),G(...ER)],
+     B:[G('Ласточка / румынская на одной ноге','3×10–12 на сторону, по весу','регрессия: держаться рукой или на лэндмайне'),G('Жим гантелей поочерёдно','3×10–12 сумма, по весу')],
+     C:[G('Копенгагенская планка','3×20 с на сторону','длинный рычаг (опора на стопу) — по желанию'),G('Фермерская проходка одной рукой','3×30 м на сторону'),G(...ER)]},
+ BS:{A:[G('Медбол: ротационный бросок в стену','3×5 на сторону, быстро','взрывное — сразу после активации',1),G('Боковой выпад с гантелью','4×8 на сторону'),G('Верхний блок / подтягивания','4×6–8, запас 2'),G(...ER)],
+     B:[G('Ласточка / румынская на одной ноге','4×6–8 на сторону, по весу'),G('Жим гантелей поочерёдно','4×6–8 сумма, по весу')],
+     C:[G('Прыжки на тумбу','3×4, низкая тумба, мягкое приземление','взрывное — сразу после активации',1),G('Копенгагенская планка','3×30 с на сторону'),G(...ER)]},
+ PS:{A:[G('Медбол: ротационный бросок в стену','4×6 на сторону, максимально быстро','главный акцент фазы, сразу после активации',1),G('Боковой выпад с гантелью','3×5 на сторону, быстро вверх'),G(...ER)],
+     B:[G('Ласточка / румынская на одной ноге','3×5 на сторону, тяжело, без отказа'),G('Жим гантелей поочерёдно','3×5 сумма, тяжело, быстро вверх')],
+     C:[G('Прыжки на тумбу','4×5, выше, полный отдых','главный акцент фазы, сразу после активации',1),G('Копенгагенская планка','3×30 с на сторону'),G(...ER)]},
+ GO:{A:[G('Тяга двумя руками на наклонной / Т-гриф','2×3–5 с весом Peak Set, без отказа','тейпер: объём вниз, интенсивность сохраняем'),G(...ER)],
+     B:[],
+     C:[G('Сплит-присед в серф-стойке, гантель в одной руке','2×3–5 с весом Peak Set, без отказа','тейпер: объём вниз, интенсивность сохраняем'),G(...ER)]}
 };
 const OPT={FS:1,BS:1,PS:1,GO:0};
 let S=load(),tab='today',demoPh='FS',demoSs='A',cur=null,saved=false;
@@ -151,14 +164,16 @@ function ctx(){const t=live();if(t&&!manual){let days=null;if(t.trip){const[a,b,
  return{ph:demoPh,ss:demoSs,days:null,demo:true}}
 function blankSets(d){const m=(d||'').match(/(\d)×/);const n=m?+m[1]:3;return Array.from({length:n},()=>({w:'',r:''}))}
 function plan(ph,ss,src){
- const g=GYM[ph][ss],used={};
- const items=[];
- const base=n=>n.split(' · ')[0].split(' (')[0].trim();
- (src||TRIPS[ph][ss]).forEach(t=>{const r=g.find(x=>x[0]&&!used[x[1]]&&(x[0]===t[1]||base(x[0])===base(t[1])));if(r)used[r[1]]=1;
-  if(r)items.push({src:'gym',name:r[1],fam:r[2],dose:r[3],why:r[4],instead:t[1],plan:'replace',sets:blankSets(r[3])});
-  else items.push({src:'trips',name:t[1],mod:t[0],step:t[2],plan:'keep'})});
- g.filter(x=>!x[0]||!used[x[1]]).forEach(x=>items.push({src:'gym',name:x[1],fam:x[2],dose:x[3],why:x[4],plan:'add',sets:blankSets(x[3]),instead:x[0]?null:null}));
- if(OPT[ph])items.push({src:'own',name:'По желанию: руки',dose:'что хочется, 2–3 подхода',plan:'opt',sets:[],optional:true});
+ const items=[],early=[];
+ const list=src||TRIPS[ph][ss],hasBD=list.some(t=>t[1].indexOf('Bird Dog')===0);
+ list.forEach(t=>{
+  /* Bird Dog Row уже тяга: вторую тягу в ту же сессию не ставим, Rib Stack Row остаётся домашним */
+  const r=ph!=='GO'&&!(hasBD&&t[1].indexOf('Rib Stack Row')===0)&&REPL.find(x=>x[0]===t[1]||t[1].indexOf(x[0])===0);
+  if(r)items.push({src:'gym',name:r[1],fam:r[2],dose:SD[ph],instead:t[1],plan:'replace',sets:blankSets(SD[ph])});
+  else{const a=ALT[t[1]]||Object.keys(ALT).find(k=>t[1].indexOf(k)===0)&&ALT[Object.keys(ALT).find(k=>t[1].indexOf(k)===0)];items.push({src:'trips',name:t[1],mod:t[0],step:t[2],plan:'keep',alt:a||''})}});
+ ADD[ph][ss].forEach(x=>{const it={src:'gym',name:x.n,dose:x.d,why:x.w,plan:'add',sets:blankSets(x.d)};(x.e?early:items).push(it)});
+ if(early.length)items.splice(Math.min(1,items.length),0,...early);
+ if(OPT[ph])items.push({src:'own',name:'По желанию: бицепс, трицепс',dose:'на оставшиеся силы',plan:'opt',sets:[],optional:true});
  return items;
 }
 function fresh(){const c=ctx();cur={date:today(),ph:c.ph,ss:c.ss,items:plan(c.ph,c.ss,c.items),feel:'',prevB:''};saved=false}
@@ -176,6 +191,7 @@ function rToday(){
   h+='<div class="it '+it.src+(it.status==='skip'?' off':'')+'"><div class="hd"><div><span class="src">'+esc(lab)+'</span><div class="nm">'+esc(it.name)+(it.step?' <span class="ds">· '+esc(it.step)+'</span>':'')+'</div>';
   if(it.dose)h+='<div class="ds">'+esc(it.dose)+'</div>';
   if(it.instead)h+='<div class="rep">вместо <s>'+esc(it.instead)+'</s></div>';
+  if(it.alt)h+='<div class="why">В зале можно: '+esc(it.alt)+'</div>';
   if(it.renamedFrom)h+='<div class="rep">в ориентире было: '+esc(it.renamedFrom)+'</div>';
   if(it.why)h+='<div class="why">'+esc(it.why)+'</div>';
   h+='</div><div class="ic"><button data-ren="'+i+'" aria-label="Заменить">⇄</button><button data-skip="'+i+'" aria-label="'+(it.status==='skip'?'Вернуть':'Убрать')+'">'+(it.status==='skip'?'↺':'✕')+'</button></div></div>';
@@ -211,11 +227,16 @@ function rW(){
  document.getElementById('v-w').innerHTML=h;
 }
 function rMap(){
- let h='<h2 style="font-size:20px">Карта замен</h2><p class="mut">Ориентир по фазам. Ты правишь его в зале, журнал покажет, к чему мы придём. Проверочный вопрос: если зал занял место упражнения, где на этой неделе осталась его задача?</p>';
- Object.keys(PH).forEach(p=>{h+='<div class="ph"><b>'+PH[p]+'</b> — '+PHSHORT[p]+'</div><div class="mp"><table><tr><th>Сессия</th><th>Убираем из Trips</th><th>Зал</th><th>Доза</th></tr>';
-  ['A','B','C'].forEach(s=>{const g=GYM[p][s];if(!g.length){h+='<tr><td>'+s+'</td><td colspan="3">без зала, сессия Trips целиком</td></tr>';return}
-   g.forEach((x,i)=>h+='<tr><td>'+(i?'':s)+'</td><td>'+(x[0]?esc(x[0]):'— (добавка)')+'</td><td><b>'+esc(x[1])+'</b><br>'+esc(x[2])+'</td><td>'+esc(x[3])+'</td></tr>')});
+ const PHR={FS:'объём и освоение',BS:'основная сила; медбол и прыжки понемногу',PS:'взрывной цикл: сила тяжёлая, мощности больше всего',GO:'тейпер: домашняя сборка Trips + одно тяжёлое коротко'};
+ let h='<h2 style="font-size:20px">Карта Gym Edition</h2><p class="mut">Согласовано 24.12. Правишь в зале — журнал покажет, к чему придём.</p>';
+ h+='<div class="ph"><b>Не трогаем:</b> Hold, Extension, Arch Entry и Arch, Push-up, поп-апы, Catch, Endurance, PAILs/RAILs, весь баланс М4, Surf-Burpee.</div>';
+ h+='<div class="mp"><table><tr><th>Усилить (Trips → зал)</th><th>Как</th></tr>'+REPL.map(x=>'<tr><td>'+esc(x[0])+' → <b>'+esc(x[1])+'</b></td><td>'+esc(x[2])+'</td></tr>').join('')+'</table></div>';
+ h+='<div class="mp"><table><tr><th>Альтернатива в зале</th><th>Вместо</th></tr>'+Object.keys(ALT).map(k=>'<tr><td><b>'+esc(ALT[k])+'</b></td><td>'+esc(k)+'</td></tr>').join('')+'</table></div>';
+ Object.keys(PH).forEach(p=>{h+='<div class="ph"><b>'+PH[p]+'</b> — '+PHR[p]+(p==='GO'?'':'. Усиление: '+SD[p])+'</div><div class="mp"><table><tr><th>Сессия</th><th>Добавить</th><th>Доза</th></tr>';
+  ['A','B','C'].forEach(s2=>{const g=ADD[p][s2];if(!g.length){h+='<tr><td>'+s2+'</td><td colspan="2">без зала</td></tr>';return}
+   g.forEach((x,k)=>h+='<tr><td>'+(k?'':s2)+'</td><td><b>'+esc(x.n)+'</b>'+(x.e?' ⚡':'')+'</td><td>'+esc(x.d)+'</td></tr>')});
   h+='</table></div>'});
+ h+='<p class="mut" style="margin-top:12px">⚡ взрывное — сразу после активации. Прогрессия: ступень = вариант упражнения, внутри ступени растёт вес (верх диапазона с запасом 2–3 повтора → прибавить).</p>';
  document.getElementById('v-map').innerHTML=h;
 }
 function render(){['today','log','w','map'].forEach(t=>document.getElementById('v-'+t).hidden=t!==tab);document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
@@ -228,7 +249,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(D.ss){demoSs=D.ss;cur=null}
  else if(D.skip!==undefined){const it=cur.items[+D.skip];it.status=it.status==='skip'?'':'skip';if(it.optional&&it.status!=='skip')it.status='done'}
  else if(D.ren!==undefined){const it=cur.items[+D.ren];it.renaming=!it.renaming}
- else if(D.rok!==undefined){const i=+D.rok,it=cur.items[i],v=document.querySelector('[data-rn="'+i+'"]').value.trim();if(v&&v!==it.name){if(!it.renamedFrom)it.renamedFrom=it.name;it.name=v;if(!it.sets)it.sets=[{w:'',r:''}];if(it.src==='trips')it.src='gym'}it.renaming=false}
+ else if(D.rok!==undefined){const i=+D.rok,it=cur.items[i],v=document.querySelector('[data-rn="'+i+'"]').value.trim();if(v&&v!==it.name){if(!it.renamedFrom&&it.plan!=='own')it.renamedFrom=it.name;it.name=v;if(!it.sets)it.sets=[{w:'',r:''}];if(it.src==='trips')it.src='gym'}it.renaming=false}
  else if(D.addset!==undefined){const it=cur.items[+D.addset];const ls=it.sets[it.sets.length-1];it.sets.push({w:ls?ls.w:'',r:ls?ls.r:''});if(it.optional)it.status='done'}
  else if(D.addex){cur.items.push({src:'own',name:'Новое упражнение',plan:'own',sets:[{w:'',r:''}],renaming:true})}
  else if(D.save){cur.items.forEach(x=>delete x.renaming);const rec=JSON.parse(JSON.stringify(cur));const i=S.log.findIndex(x=>x.date===rec.date&&x.ss===rec.ss&&x.ph===rec.ph);if(i>=0)S.log[i]=rec;else S.log.push(rec);save();saved=true}
