@@ -239,8 +239,8 @@ document.addEventListener('input',e=>{const t=e.target,D=t.dataset;if(!cur)retur
  if(D.w||D.r){const[i,j]=(D.w||D.r).split('.').map(Number);const it=cur.items[i];it.sets[j][D.w?'w':'r']=t.value.trim();if(it.optional&&t.value)it.status='done';saved=false}
  else if(D.feel)cur.feel=t.value;else if(D.prevb)cur.prevB=t.value;
  else if(D.rn!==undefined)return});
-function gate(){let ok=false;try{ok=localStorage.getItem('ess-alpha')==='1'}catch(e){}document.getElementById('gate').hidden=ok;document.getElementById('app').hidden=!ok;if(ok)render()}
-document.getElementById('gok').onclick=()=>{if(document.getElementById('gpw').value.trim()==='1234'){try{localStorage.setItem('ess-alpha','1')}catch(e){}gate()}else document.getElementById('gtip').textContent='Неверный пароль.'};
+function gate(){let ok=false;try{ok=localStorage.getItem('ess-alpha')==='2'}catch(e){}document.getElementById('gate').hidden=ok;document.getElementById('app').hidden=!ok;if(ok)render()}
+document.getElementById('gok').onclick=()=>{if(document.getElementById('gpw').value.trim()==='0707'){try{localStorage.setItem('ess-alpha','2')}catch(e){}gate()}else document.getElementById('gtip').textContent='Неверный пароль.'};
 gate();
 }
 </script>

@@ -602,7 +602,7 @@ window.addEventListener("hashchange", openHash); openHash();
   b.onclick = function () { var box = document.getElementById("authorBox"); box.hidden = !box.hidden; if (!box.hidden) document.getElementById("authorPw").focus(); };
   document.getElementById("authorOk").onclick = function () {
     var v = document.getElementById("authorPw").value.trim(), t = document.getElementById("authorTip");
-    if (v === "1234") { try { localStorage.setItem("ess-alpha", "1"); } catch (e) {} done(); setTimeout(function () { location.reload(); }, 900); }
+    if (v === "0707") { try { localStorage.setItem("ess-alpha", "2"); } catch (e) {} done(); setTimeout(function () { location.reload(); }, 900); }
     else t.textContent = "Неверный пароль.";
   };
 })();
