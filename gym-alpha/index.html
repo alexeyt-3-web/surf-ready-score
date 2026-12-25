@@ -133,10 +133,10 @@ const ALT={'Rib Stack Raises (Y/T/W)':'Y/T/W на наклонной скамь�
 const ER=['Наружная ротация плеча','2×12–15, лёгко','профилактика плеча'];
 const G=(n,d,w,e)=>({n,d,w:w||'',e:e||0});
 const ADD={
- FS:{A:[G('Боковой выпад','3×10 на сторону: без веса → гантель перед собой → шаг в сторону с гантелью'),G('Верхний блок / подтягивания','3×8–10, запас 3'),G(...ER)],
+ FS:{A:[G('Боковой выпад','3×10 на сторону: без веса → гантель перед собой → шаг в сторону с гантелью'),G(...ER)],
      B:[G('Ласточка / румынская на одной ноге','3×10–12 на сторону, по весу','регрессия: держаться рукой или на лэндмайне'),G('Жим гантелей поочерёдно','3×10–12 сумма, по весу')],
      C:[G('Копенгагенская планка','3×20 с на сторону','длинный рычаг (опора на стопу) — по желанию'),G('Фермерская проходка одной рукой','3×30 м на сторону'),G(...ER)]},
- BS:{A:[G('Медбол: ротационный бросок в стену','3×5 на сторону, быстро','взрывное — сразу после активации',1),G('Боковой выпад с гантелью','4×8 на сторону'),G('Верхний блок / подтягивания','4×6–8, запас 2'),G(...ER)],
+ BS:{A:[G('Медбол: ротационный бросок в стену','3×5 на сторону, быстро','взрывное — сразу после активации',1),G('Боковой выпад с гантелью','4×8 на сторону'),G(...ER)],
      B:[G('Ласточка / румынская на одной ноге','4×6–8 на сторону, по весу'),G('Жим гантелей поочерёдно','4×6–8 сумма, по весу')],
      C:[G('Прыжки на тумбу','3×4, низкая тумба, мягкое приземление','взрывное — сразу после активации',1),G('Копенгагенская планка','3×30 с на сторону'),G(...ER)]},
  PS:{A:[G('Медбол: ротационный бросок в стену','4×6 на сторону, максимально быстро','главный акцент фазы, сразу после активации',1),G('Боковой выпад с гантелью','3×5 на сторону, быстро вверх'),G(...ER)],
@@ -171,8 +171,10 @@ function plan(ph,ss,src){
   const r=ph!=='GO'&&!(hasBD&&t[1].indexOf('Rib Stack Row')===0)&&REPL.find(x=>x[0]===t[1]||t[1].indexOf(x[0])===0);
   if(r)items.push({src:'gym',name:r[1],fam:r[2],dose:SD[ph],instead:t[1],plan:'replace',sets:blankSets(SD[ph])});
   else{const a=ALT[t[1]]||Object.keys(ALT).find(k=>t[1].indexOf(k)===0)&&ALT[Object.keys(ALT).find(k=>t[1].indexOf(k)===0)];items.push({src:'trips',name:t[1],mod:t[0],step:t[2],plan:'keep',alt:a||''})}});
- ADD[ph][ss].forEach(x=>{const it={src:'gym',name:x.n,dose:x.d,why:x.w,plan:'add',sets:blankSets(x.d)};(x.e?early:items).push(it)});
+ const first=[];
+ ADD[ph][ss].forEach(x=>{const it={src:'gym',name:x.n,dose:x.d,why:x.w,plan:'add',sets:blankSets(x.d)};(x.n===ER[0]?first:x.e?early:items).push(it)});
  if(early.length)items.splice(Math.min(1,items.length),0,...early);
+ if(first.length){first[0].why='первой: активация плеча';items.unshift(...first)}
  if(OPT[ph])items.push({src:'own',name:'По желанию: бицепс, трицепс',dose:'на оставшиеся силы',plan:'opt',sets:[],optional:true});
  return items;
 }
@@ -196,6 +198,7 @@ function rToday(){
   if(it.why)h+='<div class="why">'+esc(it.why)+'</div>';
   h+='</div><div class="ic"><button data-ren="'+i+'" aria-label="Заменить">⇄</button><button data-skip="'+i+'" aria-label="'+(it.status==='skip'?'Вернуть':'Убрать')+'">'+(it.status==='skip'?'↺':'✕')+'</button></div></div>';
   if(it.renaming)h+='<div class="ren"><input data-rn="'+i+'" value="'+esc(it.name)+'" placeholder="Чем заменил"><button class="btn" data-rok="'+i+'">ОК</button></div>';
+  if(!it.sets&&it.status!=='skip')h+='<button class="add" style="margin-top:6px;min-height:36px;font-size:14px" data-logsets="'+i+'">записать подходы</button>';
   if(it.sets&&it.status!=='skip'){
    h+='<div class="sets">'+it.sets.map((s,j)=>'<span class="set"><input inputmode="decimal" placeholder="кг" data-w="'+i+'.'+j+'" value="'+esc(s.w||'')+'"><span class="x">×</span><input inputmode="numeric" placeholder="повт" data-r="'+i+'.'+j+'" value="'+esc(s.r||'')+'"></span>').join('')+'<button data-addset="'+i+'">+ подход</button></div>';
    const p=last(it.name);if(p)h+='<div class="prev">В прошлый раз ('+ru(p.date)+'): '+esc(setTxt(p.sets))+'</div>';
@@ -205,6 +208,7 @@ function rToday(){
  h+='<button class="add" data-addex="1">+ добавить упражнение</button>';
  h+='<div class="fin"><b>После сессии</b><label>Ощущения одной строкой<textarea data-feel="1" placeholder="Не устал, ноги приятно забиты, гребля в Paddle · Pull шла легко">'+esc(cur.feel)+'</textarea></label>';
  if(cur.ss!=='A')h+='<label>Как ты подошёл к навыкам (баланс, тейк-офф, гребля) после прошлой зальной сессии?<textarea data-prevb="1" placeholder="Ноги тяжёлые, баланс плыл первые подходы">'+esc(cur.prevB)+'</textarea></label>';
+ h+='<label>Дата тренировки<input type="date" data-date="1" value="'+esc(cur.date)+'" max="'+today()+'" style="display:block;width:100%;min-height:44px;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:var(--bg);-webkit-appearance:none;appearance:none"></label>';
  h+='<button class="btn" data-save="1">Сохранить сессию в журнал</button>'+(saved?'<div class="ok">Сохранено. Сессия в журнале.</div>':'')+'</div>';
  document.getElementById('v-today').innerHTML=h;
 }
@@ -251,6 +255,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(D.ren!==undefined){const it=cur.items[+D.ren];it.renaming=!it.renaming}
  else if(D.rok!==undefined){const i=+D.rok,it=cur.items[i],v=document.querySelector('[data-rn="'+i+'"]').value.trim();if(v&&v!==it.name){if(!it.renamedFrom&&it.plan!=='own')it.renamedFrom=it.name;it.name=v;if(!it.sets)it.sets=[{w:'',r:''}];if(it.src==='trips')it.src='gym'}it.renaming=false}
  else if(D.addset!==undefined){const it=cur.items[+D.addset];const ls=it.sets[it.sets.length-1];it.sets.push({w:ls?ls.w:'',r:ls?ls.r:''});if(it.optional)it.status='done'}
+ else if(D.logsets!==undefined){cur.items[+D.logsets].sets=[{w:'',r:''}]}
  else if(D.addex){cur.items.push({src:'own',name:'Новое упражнение',plan:'own',sets:[{w:'',r:''}],renaming:true})}
  else if(D.save){cur.items.forEach(x=>delete x.renaming);const rec=JSON.parse(JSON.stringify(cur));const i=S.log.findIndex(x=>x.date===rec.date&&x.ss===rec.ss&&x.ph===rec.ph);if(i>=0)S.log[i]=rec;else S.log.push(rec);save();saved=true}
  else if(D.copy){const t=document.getElementById('expt');try{navigator.clipboard.writeText(t.value);b.textContent='Скопировано'}catch(x){t.select()}return}
@@ -258,6 +263,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(tab==='today'){if(!D.save)saved=false;rToday()}else render()});
 document.addEventListener('input',e=>{const t=e.target,D=t.dataset;if(!cur)return;
  if(D.w||D.r){const[i,j]=(D.w||D.r).split('.').map(Number);const it=cur.items[i];it.sets[j][D.w?'w':'r']=t.value.trim();if(it.optional&&t.value)it.status='done';saved=false}
+ else if(D.date){if(t.value)cur.date=t.value;saved=false}
  else if(D.feel)cur.feel=t.value;else if(D.prevb)cur.prevB=t.value;
  else if(D.rn!==undefined)return});
 function gate(){let ok=false;try{ok=localStorage.getItem('ess-alpha')==='2'}catch(e){}document.getElementById('gate').hidden=ok;document.getElementById('app').hidden=!ok;if(ok)render()}
