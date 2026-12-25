@@ -133,18 +133,18 @@ const ALT={'Rib Stack Raises (Y/T/W)':'Y/T/W на наклонной скамь�
 const ER=['Наружная ротация плеча','2×12–15, лёгко','профилактика плеча'];
 const G=(n,d,w,e)=>({n,d,w:w||'',e:e||0});
 const ADD={
- FS:{A:[G('Боковой выпад','3×10 на сторону: без веса → гантель перед собой → шаг в сторону с гантелью'),G(...ER)],
+ FS:{A:[G('Боковой выпад','3×10 на сторону: без веса → гантель перед собой → шаг в сторону с гантелью')],
      B:[G('Ласточка / румынская на одной ноге','3×10–12 на сторону, по весу','регрессия: держаться рукой или на лэндмайне'),G('Жим гантелей поочерёдно','3×10–12 сумма, по весу')],
-     C:[G('Копенгагенская планка','3×20 с на сторону','длинный рычаг (опора на стопу) — по желанию'),G('Фермерская проходка одной рукой','3×30 м на сторону'),G(...ER)]},
- BS:{A:[G('Медбол: ротационный бросок в стену','3×5 на сторону, быстро','взрывное — сразу после активации',1),G('Боковой выпад с гантелью','4×8 на сторону'),G(...ER)],
+     C:[G('Копенгагенская планка','3×20 с на сторону','длинный рычаг (опора на стопу) — по желанию'),G('Фермерская проходка одной рукой','3×30 м на сторону')]},
+ BS:{A:[G('Медбол: ротационный бросок в стену','3×5 на сторону, быстро','взрывное — сразу после активации',1),G('Боковой выпад с гантелью','4×8 на сторону')],
      B:[G('Ласточка / румынская на одной ноге','4×6–8 на сторону, по весу'),G('Жим гантелей поочерёдно','4×6–8 сумма, по весу')],
-     C:[G('Прыжки на тумбу','3×4, низкая тумба, мягкое приземление','взрывное — сразу после активации',1),G('Копенгагенская планка','3×30 с на сторону'),G(...ER)]},
- PS:{A:[G('Медбол: ротационный бросок в стену','4×6 на сторону, максимально быстро','главный акцент фазы, сразу после активации',1),G('Боковой выпад с гантелью','3×5 на сторону, быстро вверх'),G(...ER)],
+     C:[G('Прыжки на тумбу','3×4, низкая тумба, мягкое приземление','взрывное — сразу после активации',1),G('Копенгагенская планка','3×30 с на сторону')]},
+ PS:{A:[G('Медбол: ротационный бросок в стену','4×6 на сторону, максимально быстро','главный акцент фазы, сразу после активации',1),G('Боковой выпад с гантелью','3×5 на сторону, быстро вверх')],
      B:[G('Ласточка / румынская на одной ноге','3×5 на сторону, тяжело, без отказа'),G('Жим гантелей поочерёдно','3×5 сумма, тяжело, быстро вверх')],
-     C:[G('Прыжки на тумбу','4×5, выше, полный отдых','главный акцент фазы, сразу после активации',1),G('Копенгагенская планка','3×30 с на сторону'),G(...ER)]},
- GO:{A:[G('Тяга двумя руками на наклонной / Т-гриф','2×3–5 с весом Peak Set, без отказа','тейпер: объём вниз, интенсивность сохраняем'),G(...ER)],
+     C:[G('Прыжки на тумбу','4×5, выше, полный отдых','главный акцент фазы, сразу после активации',1),G('Копенгагенская планка','3×30 с на сторону')]},
+ GO:{A:[G('Тяга двумя руками на наклонной / Т-гриф','2×3–5 с весом Peak Set, без отказа','тейпер: объём вниз, интенсивность сохраняем')],
      B:[],
-     C:[G('Сплит-присед в серф-стойке, гантель в одной руке','2×3–5 с весом Peak Set, без отказа','тейпер: объём вниз, интенсивность сохраняем'),G(...ER)]}
+     C:[G('Сплит-присед в серф-стойке, гантель в одной руке','2×3–5 с весом Peak Set, без отказа','тейпер: объём вниз, интенсивность сохраняем')]}
 };
 const OPT={FS:1,BS:1,PS:1,GO:0};
 let S=load(),tab='today',demoPh='FS',demoSs='A',cur=null,saved=false;
@@ -160,7 +160,7 @@ const LV={R2:"Старт",R1:"Лёгкий",Base:"Базовый",P1:"Сильн
 function live(){try{const t=JSON.parse(localStorage.getItem('ess-today'));if(t&&PHC[t.phase]&&t.session&&t.items&&t.items.length)return t}catch(e){}return null}
 let manual=false;
 function ctx(){const t=live();if(t&&!manual){let days=null;if(t.trip){const[a,b,c]=t.trip.split('-').map(Number);days=Math.round((new Date(a,b-1,c)-new Date(new Date().toDateString()))/864e5)}
- return{ph:PHC[t.phase],ss:t.session,days:days,items:t.items.map(x=>[x[0],x[1],LV[x[2]]||x[2]||'']),old:t.date!==today()}}
+ return{ph:PHC[t.phase],ss:t.session,days:days,items:t.items.map(x=>[x[0],x[1],LV[x[2]]||x[2]||'']),old:t.date!==today(),lv:t.lv||{},weak:t.weak||[]}}
  return{ph:demoPh,ss:demoSs,days:null,demo:true}}
 function blankSets(d){const m=(d||'').match(/(\d)×/);const n=m?+m[1]:3;return Array.from({length:n},()=>({w:'',r:''}))}
 function plan(ph,ss,src){
@@ -175,10 +175,24 @@ function plan(ph,ss,src){
  ADD[ph][ss].forEach(x=>{const it={src:'gym',name:x.n,dose:x.d,why:x.w,plan:'add',sets:blankSets(x.d)};(x.n===ER[0]?first:x.e?early:items).push(it)});
  if(early.length)items.splice(Math.min(1,items.length),0,...early);
  if(first.length){first[0].why='первой: активация плеча';items.unshift(...first)}
+ /* Правила 25.12: PAILs только при ногах; Surf-Burpee в зале уходит, если ноги уже нагружены */
+ const LEGS=/Сплит-присед|Боковой выпад|Ласточка|Прыжки|румынская/;
+ const legs=items.some(x=>x.src==='gym'&&LEGS.test(x.name));
+ items.forEach(x=>{if(x.src!=='trips')return;
+  if(/^Мобильность ТБС/.test(x.name)&&!legs){x.status='skip';x.auto='в сессии нет работы на ноги — активация ТБС не нужна'}
+  if(/^Surf-Burpee/.test(x.name)&&legs){x.status='skip';x.auto='в зале финишер не нужен: ноги уже нагружены'}
+  if(/Push-up|Arch$|Arch ·|Rib Stack Arch|Pop-up|Tuck/.test(x.name)&&!/Arch Entry/.test(x.name))x.takeoff=1});
  if(OPT[ph])items.push({src:'own',name:'По желанию: бицепс, трицепс',dose:'на оставшиеся силы',plan:'opt',sets:[],optional:true});
  return items;
 }
-function fresh(){const c=ctx();cur={date:today(),ph:c.ph,ss:c.ss,items:plan(c.ph,c.ss,c.items),feel:'',prevB:''};saved=false}
+function erItem(why){const it={src:'gym',name:ER[0],dose:ER[1],why:why,plan:'add',sets:blankSets(ER[1]),er:1};return it}
+function shoulderFlag(c){return (c.weak||[]).indexOf('shoulders')>=0||(+cur.pain>0)}
+function applyER(c){const has=cur.items.findIndex(x=>x.er);const fl=shoulderFlag(c);const weekly=(cur.ph==='GO'?'A':'B')===cur.ss;
+ if((fl||weekly)&&has<0)cur.items.unshift(erItem(fl?'флаг плеча — первой в каждой сессии':'профилактика: раз в неделю, перед самой тяжёлой сессией на верх'));
+ else if(has>=0&&!fl&&!weekly&&!cur.items[has].sets.some(s=>s.w||s.r))cur.items.splice(has,1)}
+function fresh(){const c=ctx();cur={date:today(),ph:c.ph,ss:c.ss,items:plan(c.ph,c.ss,c.items),feel:'',prevB:'',pain:''};saved=false;applyER(c)}
+function painStreakStart(){const L=S.log.slice().sort((a,b)=>a.date<b.date?-1:1);let st=null;L.forEach(e=>{if(+e.pain>0){if(!st)st=e.date}else if(e.pain!==undefined&&e.pain!=='')st=null});if(+cur.pain>0&&!st)st=cur.date;else if(cur.pain!==''&&+cur.pain===0)st=null;return st}
+function tookOffThisWeek(){const lim=new Date();lim.setDate(lim.getDate()-6);const ls=lim.getFullYear()+'-'+pad(lim.getMonth()+1)+'-'+pad(lim.getDate());return S.log.some(e=>e.date>=ls&&e.items.some(x=>x.takeoff&&x.status!=='skip'))}
 function last(name){for(let i=S.log.length-1;i>=0;i--){const it=S.log[i].items.find(x=>x.name===name&&x.sets&&x.sets.some(s=>s.w||s.r));if(it)return{date:S.log[i].date,sets:it.sets.filter(s=>s.w||s.r)}}return null}
 const setTxt=s=>s.map(x=>(x.w?x.w+' кг':'')+(x.w&&x.r?' × ':'')+(x.r||'')).join(', ');
 function rToday(){
@@ -187,6 +201,12 @@ function rToday(){
  if(c.demo||manual){h+='<div class="demo">'+(live()&&manual?'<b>Ручной выбор.</b> <button data-auto="1" style="min-height:32px;font-size:13px">Вернуть из планировщика</button>':'<b>Планировщик пока не передал сессию.</b> Открой <a href="../trips-planner/">планировщик</a>, потом вернись сюда. Или выбери вручную:')+'<div class="chips">'+Object.keys(PH).map(k=>'<button data-ph="'+k+'" class="'+(k===demoPh?'on':'')+'">'+PH[k]+'</button>').join('')+'</div><div class="chips">'+['A','B','C'].map(k=>'<button data-ss="'+k+'" class="'+(k===demoSs?'on':'')+'">Сессия '+k+'</button>').join('')+'</div></div>';}
  else h+=(c.old?'<div class="demo">Сессия из планировщика за прошлый день. Открой <a href="../trips-planner/">планировщик</a>, чтобы обновить. </div>':'')+'<div class="chips" style="margin:0 0 8px"><button data-man="1">Выбрать сессию вручную</button></div>';
  h+='<div class="now"><div class="l">Сегодня · '+ru(cur.date)+(c.days!=null?' · '+c.days+' дн. до вылета':'')+'</div><h2>'+PH[cur.ph]+' · Сессия '+cur.ss+'</h2><div class="s">Зал в этой фазе: '+PHSHORT[cur.ph]+'</div></div>';
+ h+='<div class="fin" style="margin-top:10px"><label style="margin:0">Плечо сейчас, боль 0–10<input type="number" min="0" max="10" inputmode="numeric" data-pain="1" value="'+esc(cur.pain)+'" placeholder="0" style="display:block;width:100%;min-height:44px;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:var(--bg)"></label>';
+ if(shoulderFlag(c))h+='<div class="why" style="margin-top:6px">Флаг плеча включён'+((c.weak||[]).indexOf('shoulders')>=0?' (плечи — слабая зона в SRS)':'')+': наружная ротация первой в каждой сессии.</div>';
+ if(+cur.pain>0)h+='<div class="why" style="margin-top:4px">Если боль ночью, слабость или онемение в руке, или она после удара — покажи плечо специалисту, не дожидаясь.</div>';
+ const ps=painStreakStart();if(ps){const dd=Math.round((new Date(cur.date)-new Date(ps))/864e5);if(dd>=30)h+='<div class="demo" style="margin:8px 0 0">Плечо болит больше месяца (с '+ru(ps)+'). Покажи его специалисту: программа тренирует вокруг боли, но не лечит её.</div>'}
+ h+='</div>';
+ if(cur.items.some(x=>x.takeoff)&&!tookOffThisWeek())h+='<div class="demo" style="margin-top:10px">На этой неделе тейк-оффа ещё не было. Оставь сегодня хотя бы одно упражнение на тейк-офф.</div>';
  cur.items.forEach((it,i)=>{
   const off=it.status==='skip'||(it.optional&&it.status!=='done'&&!it.sets.some(s=>s.w||s.r));
   const lab=it.src==='gym'?'Зал':it.src==='own'?'Своё':it.mod||'Trips';
@@ -196,6 +216,8 @@ function rToday(){
   if(it.alt)h+='<div class="why">В зале можно: '+esc(it.alt)+'</div>';
   if(it.renamedFrom)h+='<div class="rep">в ориентире было: '+esc(it.renamedFrom)+'</div>';
   if(it.why)h+='<div class="why">'+esc(it.why)+'</div>';
+  if(it.auto&&it.status==='skip')h+='<div class="why">'+esc(it.auto)+' · ↺ вернуть</div>';
+  if(it.takeoff&&it.status==='skip'&&!(c.lv&&c.lv['М3S']==='P2'))h+='<div class="why" style="color:#9a5a00">Тейк-офф лучше не пропускать: шортборд-ветка ещё не на максимуме.</div>';
   h+='</div><div class="ic"><button data-ren="'+i+'" aria-label="Заменить">⇄</button><button data-skip="'+i+'" aria-label="'+(it.status==='skip'?'Вернуть':'Убрать')+'">'+(it.status==='skip'?'↺':'✕')+'</button></div></div>';
   if(it.renaming)h+='<div class="ren"><input data-rn="'+i+'" value="'+esc(it.name)+'" placeholder="Чем заменил"><button class="btn" data-rok="'+i+'">ОК</button></div>';
   if(!it.sets&&it.status!=='skip')h+='<button class="add" style="margin-top:6px;min-height:36px;font-size:14px" data-logsets="'+i+'">записать подходы</button>';
@@ -263,6 +285,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(tab==='today'){if(!D.save)saved=false;rToday()}else render()});
 document.addEventListener('input',e=>{const t=e.target,D=t.dataset;if(!cur)return;
  if(D.w||D.r){const[i,j]=(D.w||D.r).split('.').map(Number);const it=cur.items[i];it.sets[j][D.w?'w':'r']=t.value.trim();if(it.optional&&t.value)it.status='done';saved=false}
+ else if(D.pain){cur.pain=t.value.trim();saved=false;applyER(ctx());clearTimeout(window._pt);window._pt=setTimeout(rToday,600);return}
  else if(D.date){if(t.value)cur.date=t.value;saved=false}
  else if(D.feel)cur.feel=t.value;else if(D.prevb)cur.prevB=t.value;
  else if(D.rn!==undefined)return});

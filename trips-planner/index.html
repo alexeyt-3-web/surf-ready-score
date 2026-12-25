@@ -882,7 +882,7 @@ function workoutHtml(phase, st, ps, ao, segment, currentPhase) {
     h += '</details>';
   });
   /* Заметка для журнала Gym Edition (альфа): какая сессия сегодня. Планировщик её только пишет и сам не читает. */
-  if (active && todaySess) { try { localStorage.setItem("ess-today", JSON.stringify({ date: isoD(new Date()), phase: phase, session: todaySess, trip: state.trip || "", items: todayRec })); } catch (x) {} }
+  if (active && todaySess) { try { localStorage.setItem("ess-today", JSON.stringify({ date: isoD(new Date()), phase: phase, session: todaySess, trip: state.trip || "", items: todayRec, lv: st.eff, weak: weakZones(zoneVals()) })); } catch (x) {} }
   if (active) {
     var monday = isoD(addDays(today, -((today.getDay() + 6) % 7)));
     var count = log.filter(function (entry) { return entry.date >= monday && entry.date <= isoD(today); }).length;
