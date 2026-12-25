@@ -69,6 +69,68 @@ a.mark { color: inherit; text-decoration: none; } a.mark:focus-visible { outline
 a.essme{width:44px;height:44px;box-sizing:border-box}
 summary{padding-top:10px;padding-bottom:10px}
 </style>
+<style>
+/* вид «приложения»; список и экран упражнения включает скрипт внизу, без него страница остаётся сплошной */
+:root{--ivory:#FBF9F0}
+html,body{background:#17302A}
+body{padding:0 0 calc(92px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:430px;padding:0 18px}
+.essbar{position:relative;background:var(--ivory);margin:0 -18px 20px;padding:calc(10px + env(safe-area-inset-top,0px)) 24px 8px}
+.essbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M0 0H20V5L10 20 0 5Z' fill='%23FBF9F0'/%3E%3C/svg%3E") repeat-x}
+.essbar .esslogo{display:flex;align-items:center;min-height:44px}
+.wrap>.eyebrow,.wrap>.lede{display:none}
+.wrap>h1{color:var(--ivory);font-size:28px;line-height:1.05;margin:14px 6px 12px;min-height:44px;display:flex;align-items:center}
+.kit{background:var(--ivory)!important;border:0!important;border-radius:20px!important;margin:0 0 10px!important}
+footer{border:0;margin-top:14px;text-align:center;color:#D2EDE0}
+.blk{margin-top:12px}.blk>h2{color:#D2EDE0;border:0;font-size:15px;padding:0 6px}
+.ex{border:0;background:var(--ivory);border-radius:24px}
+.js-lib .wrap>h1{font-size:28px}
+.js-lib .kit{float:right;margin:-56px 0 0!important;padding:0!important;background:transparent!important}
+.js-lib .kit>summary{list-style:none;min-height:44px;box-sizing:border-box;padding:0 16px;border:1.5px solid #D2EDE0;border-radius:999px;color:#D2EDE0;display:flex;align-items:center;font:800 13px/1 var(--f-display)}
+.js-lib .kit>summary::-webkit-details-marker{display:none}
+.js-lib .kit[open]{float:none;clear:both;margin:0 0 10px!important;padding:14px 16px!important;background:var(--ivory)!important}
+.js-lib .kit[open]>summary{color:var(--ink);border-color:var(--ink);width:max-content;margin-bottom:8px}
+.js-lib .nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px;clear:both}
+.js-lib .nav a{display:grid;place-items:center;min-height:48px;padding:0;border:0;border-radius:14px;background:var(--ivory);font:800 17px/1 var(--f-display)}
+.js-lib .nav a[aria-current]{background:#FFA51F}
+.js-lib .blk,.js-lib .ex,.js-lib.in-ex .nav,.js-lib.in-ex .kit,.js-lib.in-ex .wrap>h1,.js-lib.in-ex footer,.js-lib.in-ex .liblist{display:none}
+.liblist{background:var(--ivory);border-radius:24px;padding:2px 18px}
+.liblist h2{font:500 13px/1.3 var(--f-body);color:var(--muted);padding:13px 0 9px}
+.liblist h2:not(:first-child){border-top:2px dashed var(--ink);margin-top:2px}
+.liblist a{display:flex;align-items:center;gap:8px;min-height:46px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font:800 15px/1.2 var(--f-display)}
+.liblist a i{flex:none;width:24px;font:800 13px/1 var(--f-display);font-style:normal;color:#3F9C80}
+.liblist a span{flex:1;padding:6px 0}
+.liblist a::after{content:"›";color:#C45300;font-size:22px}
+.js-lib.in-ex .blk.on{display:block;margin:0}
+.js-lib.in-ex .blk.on>h2{display:none}
+.js-lib.in-ex .ex.on{display:block;margin:0;padding:0;background:transparent}
+.exhead{display:flex;align-items:center;gap:12px;margin:12px 0 0}
+.exhead a{flex:none;width:44px;height:44px;box-sizing:border-box;border:1.5px solid #D2EDE0;border-radius:50%;display:grid;place-items:center;color:#D2EDE0;text-decoration:none;font:800 22px/1 var(--f-display)}
+.exhead span{color:#D2EDE0;font:800 13px/1.3 var(--f-display)}
+.js-lib .ex.on h3{color:var(--ivory);font-size:26px;line-height:1.05;margin:12px 6px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.why{flex:none;min-height:44px;padding:0 14px;border:1.5px solid #D2EDE0;border-radius:999px;background:transparent;color:#D2EDE0;font:800 13px/1 var(--f-display);cursor:pointer}
+.js-lib .ex.on .in{display:none;margin:0 0 10px;background:var(--ivory);border-radius:20px;padding:14px 16px;color:var(--ink)}
+.js-lib .ex.on.show-why .in{display:block}
+.lvtabs{display:flex;gap:5px;margin-bottom:8px}
+.lvtabs button{flex:1 1 0;min-width:0;min-height:48px;padding:0 2px;border:1.5px solid #D2EDE0;border-radius:12px;background:transparent;color:#D2EDE0;font:800 12px/1.1 var(--f-display);cursor:pointer}
+.lvtabs button[aria-pressed="true"]{background:var(--ivory);border-color:var(--ivory);color:var(--ink)}
+.js-lib .lv{margin:0;padding:0;display:block}
+.js-lib .lv li{display:none}
+.js-lib .lv li.on{display:block}
+.js-lib .lv li>.st{display:none}
+.js-lib .lv li>div{display:flex;flex-direction:column;background:var(--ivory);border-radius:24px;padding:16px 18px}
+.js-lib .lv li>div>video,.js-lib .lv li>div>.vbox,.js-lib .lv li>div>.vid{order:-1;margin:0 0 12px}
+.js-lib .lv video{width:100%;max-width:none;height:clamp(200px,32vh,320px);aspect-ratio:auto;object-fit:contain;border-radius:16px;background:#000}
+.js-lib .lv p b{font:800 17px/1.3 var(--f-display);color:#C45300}
+.js-lib .lv p{margin:0 0 8px}
+.js-lib .lv .cr{border-top:2px dashed var(--ink);padding-top:10px;margin:2px 0 0;color:var(--ink);font-weight:700}
+.js-lib .ex.on .nt{margin:10px 0 0;background:var(--ivory);border-radius:20px;padding:12px 16px}
+.apptabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);max-width:430px;margin:0 auto;background:var(--ivory);border-top:1px solid #E6E2CF;padding:4px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+.apptabs a{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#17302A;text-decoration:none;font:500 12px/1 Manrope,system-ui,sans-serif}
+.apptabs span{width:48px;height:30px;border-radius:999px;display:grid;place-items:center}
+.apptabs svg{width:24px;height:24px}
+.apptabs a[aria-current]{font-weight:800}.apptabs a[aria-current] span{background:#FFA51F}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -230,6 +292,73 @@ Extra-сложное упражнение: только при уверенно�
 </div>
 
 
+<nav class="apptabs" aria-label="Разделы"><a href="../home/"><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 19c2-9 8-14 14-13 3 .5 4 3 3 5-1-2-4-2-5 0-1 3 2 7 8 8z"/></svg></span>Главная</a><a href="../trips-planner/"><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20c0-3 3-3 6-3s5-1 5-3-2-3-4-3-4-1-4-3M17 12V3l5 2.5L17 8M4 21.2a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z"/></svg></span>Маршрут</a><a href="../programs/" aria-current=page><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2c-3 4-3.5 12 0 18 3.5-6 3-14 0-18zM5 5c-2.5 3-2.5 9 0 14 2.5-5 2.5-11 0-14zM19 5c-2.500 3-2.500 9 0 14 2.500-5 2.500-11 0-14zM3 22h18"/></svg></span>Программы</a><a href="../cabinet/"><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7.5 11.2c0-1.700 2.700-1.700 2.800 0 .2-1.700 2.800-1.700 3 0 .2-1.600 2.600-1.600 2.900-.2L20 7.400c1.500-1.300 3.300.8 2 2.200L17.8 14.6c-.2 3.600-2.4 6-5.6 6s-5.2-1.800-5.800-4.600L1.700 12.4c-1.300-1.300.3-3.200 1.800-2.200l4 2.700zM10.300 11.200v3.2M13.300 11.200v3.2"/></svg></span>Я</a></nav>
+<script>
+(function () {
+  var wrap = document.querySelector(".wrap"), nav = wrap.querySelector("nav.nav"), kit = wrap.querySelector(".kit");
+  if (!nav) return;
+  var MODS = { b0: 1, b1: 2, b2: 3, b3: 3, b4: 3, b5: 4, b6: 4 }, FIRST = { 1: "b0", 2: "b1", 3: "b2", 4: "b5" };
+  var blocks = [].slice.call(wrap.querySelectorAll("section.blk")), mod = 1;
+  function ready() {
+    document.documentElement.classList.add("js-lib");
+    wrap.querySelector("h1").textContent = "Библиотека";
+    if (kit) wrap.insertBefore(kit, nav);
+    var links = [].slice.call(nav.querySelectorAll("a"));
+    links.forEach(function (a, i) {
+      a.setAttribute("aria-label", a.textContent); a.textContent = i + 1;
+      a.addEventListener("click", function (e) { e.preventDefault(); history.replaceState(null, "", "#" + FIRST[i + 1]); route(); });
+    });
+    var list = document.createElement("div"); list.className = "liblist"; nav.after(list);
+    wrap.querySelectorAll("article.ex").forEach(function (ex) {
+      var sec = ex.closest("section.blk"), m = MODS[sec.id];
+      var head = document.createElement("div"); head.className = "exhead";
+      head.innerHTML = '<a href="#' + FIRST[m] + '" aria-label="Назад к списку">‹</a><span></span>';
+      head.lastChild.textContent = sec.querySelector("h2").textContent.split(" · ").filter(function (x, i, a) { return a.indexOf(x) === i; }).join(" · ");
+      ex.insertBefore(head, ex.firstChild);
+      var h3 = ex.querySelector("h3"); ex.dataset.name = h3.textContent;
+      if (ex.querySelector(".in")) {
+        var why = document.createElement("button"); why.type = "button"; why.className = "why"; why.textContent = "Зачем"; why.setAttribute("aria-expanded", "false");
+        why.onclick = function () { why.setAttribute("aria-expanded", String(ex.classList.toggle("show-why"))); };
+        h3.appendChild(why);
+      }
+      var lv = ex.querySelector(".lv"); if (!lv) return;
+      var items = [].slice.call(lv.children), tabs = document.createElement("div"); tabs.className = "lvtabs"; tabs.setAttribute("aria-label", "Уровень");
+      items.forEach(function (li, i) {
+        var b = document.createElement("button"); b.type = "button"; b.textContent = li.querySelector(".st").textContent;
+        b.onclick = function () { pick(i); }; tabs.appendChild(b);
+      });
+      function pick(n) {
+        items.forEach(function (li, i) { li.classList.toggle("on", i === n); tabs.children[i].setAttribute("aria-pressed", String(i === n)); if (i !== n) li.querySelectorAll("video").forEach(function (v) { v.pause(); }); });
+      }
+      lv.before(tabs); pick(0);
+    });
+    function route() {
+      var id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);
+      var ex = el && el.classList.contains("ex") ? el : null, sec = ex ? ex.closest("section.blk") : (el && MODS[el.id] ? el : null);
+      if (sec) mod = MODS[sec.id];
+      wrap.querySelectorAll("video").forEach(function (v) { v.pause(); });
+      document.documentElement.classList.toggle("in-ex", !!ex);
+      blocks.forEach(function (b) { b.classList.toggle("on", !!ex && b === sec); });
+      wrap.querySelectorAll("article.ex").forEach(function (a) { a.classList.toggle("on", a === ex); });
+      links.forEach(function (a, i) { if (i + 1 === mod) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      list.textContent = ""; var n = 0;
+      blocks.filter(function (b) { return MODS[b.id] === mod; }).forEach(function (b) {
+        var h = document.createElement("h2");
+        h.textContent = b.querySelector("h2").textContent.replace(/^Модуль \d · /, "").split(" · ").filter(function (x, i, a) { return a.indexOf(x) === i; }).join(" · ");
+        list.appendChild(h);
+        b.querySelectorAll("article.ex").forEach(function (a) {
+          var l = document.createElement("a"); l.href = "#" + a.id; l.innerHTML = "<i></i><span></span>";
+          l.firstChild.textContent = ++n; l.lastChild.textContent = a.dataset.name; list.appendChild(l);
+        });
+      });
+      window.scrollTo({ top: 0, behavior: "instant" });
+      setTimeout(function () { window.scrollTo({ top: 0, behavior: "instant" }); }, 60);
+    }
+    window.addEventListener("hashchange", route); route();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready); else ready();
+})();
+</script>
 <script src="../menu.js"></script>
 </body>
 </html>
