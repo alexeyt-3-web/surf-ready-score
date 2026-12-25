@@ -219,6 +219,89 @@ footer { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 14px;
 @media (prefers-reduced-motion: reduce) { .track i { transition: none; } }
 a.mark { color: inherit; text-decoration: none; } a.mark:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; border-radius: 4px; }
 </style>
+<style>
+/* новый вид «приложения»: только оформление, логика и тексты не меняются */
+:root{--ivory:#FBF9F0;--foam:#D2EDE0}
+html,body{background:#17302A}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+body .bar-top{border-bottom:0}
+.bar-top::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M0 0H16L8 10Z' fill='%23FBF9F0'/%3E%3C/svg%3E") repeat-x}
+.track{height:10px}.track i{background:#3F9C80}
+main .hero{color:var(--ivory);padding-block:34px 4px}
+main .hero .eyebrow{color:var(--foam);text-transform:none;letter-spacing:0;font-size:14px}
+main .hero h1{font-size:clamp(34px,9.5vw,52px)}
+main .lede{font-size:16px;margin-top:12px}
+main .rules{margin-top:18px;gap:8px}
+main .rules li{border:0;background:rgba(210,237,224,.1);border-radius:14px;padding:10px 14px;color:var(--foam)}
+main .rules b{color:var(--ivory)}
+main .hero .wave{height:0;margin:0;overflow:hidden}
+main .zone{margin-top:22px}
+main .zone-head{border:0;padding:0 6px 8px}
+main .zone-head h2{color:var(--foam);font-size:15px;letter-spacing:0}
+main .zone-head span{color:var(--foam)}
+main fieldset.test{background:var(--ivory);border:0;border-radius:24px;padding:18px 16px}
+html.js main #zones fieldset.test.cur{border:0}
+main .note.warn{border:0;border-radius:14px}
+main .opt .box{border-radius:16px;background:#fff}
+main .opt input:checked+.box{background:var(--foam)}
+main .chip span{border:1.5px solid var(--ink);border-radius:12px;min-height:44px;display:flex;align-items:center;font-weight:600}
+main .chip input:checked+span{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+main .keyline{background:transparent;border-radius:0;border-top:2px dashed var(--ink);padding:10px 2px 0}
+main .btn{font-weight:800}
+main .btn.ghost{color:var(--ivory);border-color:var(--foam)}
+main .btn:disabled{background:#8FA39B;color:var(--ink)}
+main .btn:focus-visible{outline-color:#3F9C80}
+main .left{color:var(--foam)}
+main .stepnav .btn{flex:1}
+main .stepnav .left{flex:1 1 100%;text-align:center}
+main #result{background:var(--ivory);border-radius:24px;padding:20px 18px;margin-top:24px;color:var(--ink)}
+main #result .btn.ghost{color:var(--ink);border-color:var(--ink)}
+main #result .wave{display:none}
+main .manual{color:var(--ink)}
+main footer{border:0;color:var(--foam);text-align:center}
+main footer a{color:var(--foam)}
+/* тест на одном экране */
+main fieldset.test video.vid{display:block;clear:both;width:100%;height:clamp(96px,calc(100vh - 732px),200px);object-fit:contain;border-radius:16px;background:#000}
+main fieldset.test .vph{clear:both;height:96px;border:1.5px dashed var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted)}
+main fieldset.test .vlink,main fieldset.test .vnote{display:block;clear:both}
+main fieldset.test{padding:10px 10px 8px}
+main fieldset.test legend{margin-bottom:6px;padding:0 6px;font-size:18px}
+main .stepinfo{padding:0 6px;margin-bottom:2px}
+main details.how{margin:0;padding:0 6px}
+main details.how summary{padding-block:0;min-height:44px;color:var(--ink);font-weight:800;font-size:15px}
+main .keyline{margin:0 0 8px;padding:8px 6px 0;font-size:13px;line-height:1.4}
+main .chips{gap:6px;margin-bottom:8px;clear:both}
+main .opts{gap:4px}
+main .opt .box{padding:11px 12px;border-radius:14px;line-height:1.3}
+main .note{margin-top:6px;padding-inline:6px}
+main .note.warn{padding:6px 10px;font-size:13px}
+body:not(:has(fieldset.test.cur[data-step="0"])) main .hero{display:none}
+body:not(:has(fieldset.test.cur[data-step="0"])) main .zone{margin-top:20px}
+main .zone-head{padding-bottom:2px}
+main .zone-head h2{font-size:14px}
+html.js main .stepnav{margin-top:6px;gap:4px;position:sticky;bottom:calc(65px + env(safe-area-inset-bottom,0px));z-index:4;background:#17302A;padding:6px 0 4px}
+main .stepnav .left:empty{display:none}
+main .stepnav .btn{min-height:48px;padding-block:10px}
+main .left{font-size:12px}
+body .bar-top{padding-block:6px}
+body .bar-top .steps{margin-top:0}
+body:has(fieldset.test.cur[data-step="0"]) main .stepnav{position:static}
+main .chips{flex-wrap:nowrap}
+main .chip{flex:1 1 0}
+main .chip span{justify-content:center;text-align:center;height:100%;padding:4px 8px;font-size:12px}
+main fieldset.test .chips~video.vid{height:96px}
+main .zone:has(fieldset.test.cur .chips) .zone-head{display:none}
+body main .zone:has(fieldset.test.cur .chips){margin-top:16px!important}
+fieldset.test.cur:has(.chips) .stepinfo{display:none}
+body:not(:has(fieldset.test.cur[data-step="0"])) main .zone-head{display:none}
+body:not(:has(fieldset.test.cur[data-step="0"])) main .zone{margin-top:16px}
+.apptabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);max-width:430px;margin:0 auto;background:var(--ivory);border-top:1px solid #E6E2CF;padding:4px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+.apptabs a{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#17302A;text-decoration:none;font:500 12px/1 Manrope,system-ui,sans-serif}
+.apptabs span{width:48px;height:30px;border-radius:999px;display:grid;place-items:center}
+.apptabs svg{width:24px;height:24px}
+.apptabs a[aria-current]{font-weight:800}.apptabs a[aria-current] span{background:#FFA51F}
+</style>
+
 
 <div class="bar-top"><div class="wrap">
   <a class="esslogo" href="../home/" aria-label="eat sleep surf, на главную"><img src="../logo/logo-line.svg" alt="eat sleep surf"></a>
@@ -284,6 +367,8 @@ a.mark { color: inherit; text-decoration: none; } a.mark:focus-visible { outline
     Eat-Sleep-Surf. SRS ничего не открывает и не закрывает: это самопроверка, решения принимаешь ты. <a href="../privacy/">Данные и приватность</a> · <a href="https://t.me/alexeyt3" target="_blank" rel="noopener">Telegram Алекса</a>
   </footer>
 </main>
+<nav class="apptabs" aria-label="Разделы"><a href="../home/"><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 19c2-9 8-14 14-13 3 .5 4 3 3 5-1-2-4-2-5 0-1 3 2 7 8 8z"/></svg></span>Главная</a><a href="../trips-planner/" aria-current=page><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20c0-3 3-3 6-3s5-1 5-3-2-3-4-3-4-1-4-3M17 12V3l5 2.5L17 8M4 21.2a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z"/></svg></span>Маршрут</a><a href="../programs/"><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2c-3 4-3.5 12 0 18 3.5-6 3-14 0-18zM5 5c-2.5 3-2.5 9 0 14 2.5-5 2.5-11 0-14zM19 5c-2.500 3-2.500 9 0 14 2.500-5 2.500-11 0-14zM3 22h18"/></svg></span>Программы</a><a href="../cabinet/"><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7.5 11.2c0-1.700 2.700-1.700 2.800 0 .2-1.700 2.800-1.700 3 0 .2-1.600 2.600-1.600 2.900-.2L20 7.400c1.500-1.300 3.300.8 2 2.200L17.8 14.6c-.2 3.600-2.4 6-5.6 6s-5.2-1.800-5.800-4.600L1.700 12.4c-1.300-1.300.3-3.200 1.800-2.200l4 2.700zM10.300 11.200v3.2M13.300 11.200v3.2"/></svg></span>Я</a></nav>
+
 
 <script>
 (function () {
@@ -436,7 +521,7 @@ function renderTest(t) {
     });
     h += '</div>';
   }
-  h += '<details class="how" open><summary>Как выполнить</summary>' + videoFor(t) + '<p>' + esc(howFor(t)) + '</p></details>';
+  h += videoFor(t) + '<details class="how"><summary>Как выполнить</summary><p>' + esc(howFor(t)) + '</p></details>';
   if (KEYLINE[t.id]) h += '<p class="keyline"><b>Главное:</b> ' + esc(KEYLINE[t.id]) + '</p>';
   h += '<div class="opts">';
   optsFor(t).forEach(function (o, i) {
