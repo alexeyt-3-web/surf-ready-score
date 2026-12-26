@@ -74,8 +74,126 @@ label.tab span{display:flex;align-items:center}
 textarea{font-size:16px!important}
 input.inp,select.inp{min-height:44px}
 </style>
+<style>
+/* вид «приложения»: переключатель «Тренировка / Маршрут / Настройки»; логика плана не меняется */
+:root{--ivory:#FBF9F0}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+#planner .essbar{position:relative;margin:0 -16px 20px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 8px}
+#planner .essbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M0 0H16L8 10Z' fill='%2317302A'/%3E%3C/svg%3E") repeat-x}
+#planner .essbar{background:#17302A}
+#planner .essbar a.essme,#planner .essbar button{color:#FBF9F0;border-color:#FBF9F0}
+.pv>header.hero{display:none}
+.pv #exbox{margin:0 0 10px}
+.pv #res{margin-top:0}
+.pv .now-card{margin:0}
+.vsw{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0;padding:4px;border-radius:999px;background:#E6E2CF}
+.vsw button{min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:800 13px/1 var(--f-display);cursor:pointer}
+.vsw button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.pv[data-view="train"] [data-v="route"],.pv[data-view="train"] [data-v="set"],
+.pv[data-view="route"] [data-v="train"],.pv[data-view="route"] [data-v="set"],
+.pv[data-view="set"] [data-v="train"],.pv[data-view="set"] [data-v="route"]{display:none!important}
+.pv[data-view="train"]>#settings,.pv[data-view="train"]>#ref,.pv[data-view="route"]>#settings,.pv[data-view="route"]>#ref{display:none}
+.pv[data-view="set"]>#settings{margin-top:12px}
+.pv>#settings>summary{display:none}
+.pv #res h2.sub-title{margin-top:8px}
+.pv .otherwk{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 4px;border:0;background:transparent;color:var(--muted);font:700 14px/1.2 var(--f-display);cursor:pointer}
+.pv .stick{position:static;margin-top:0}
+.pv .stick.shut{display:none}
+.pv #workout>h3{margin:6px 0 8px}
+.schips{display:flex;gap:8px;margin:0 0 8px}
+.schips button{flex:1;min-height:48px;border:1.5px solid var(--ink);border-radius:14px;background:transparent;color:var(--ink);font:800 15px/1 var(--f-display);cursor:pointer}
+.schips button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.pv #workout .sess{margin-top:0}
+.pv #workout .sess.off{display:none}
+.pv #workout details.sess>summary{display:none}
+.pv #workout .sess{border-radius:20px}
+.pv #workout .it{padding:0 14px}
+.pv #workout .it .bl,.pv #workout .it .ds,.pv #workout .it details,.pv #workout .it .swap{display:none}
+.pv #workout .it.open .bl{display:flex}.pv #workout .it.open .ds,.pv #workout .it.open details,.pv #workout .it.open .swap{display:block}
+.pv #workout .it.open{padding-bottom:12px}
+.pv #workout .it .nmx{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;margin:0}
+.pv #workout .it .nmx .nm{flex:1}
+.pv #workout .it .nmx .st{margin-left:auto;flex:none}
+.apptabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);max-width:430px;margin:0 auto;background:var(--ivory);border-top:1px solid #E6E2CF;padding:4px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+.apptabs a{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#17302A;text-decoration:none;font:500 12px/1 Manrope,system-ui,sans-serif}
+.apptabs span{width:48px;height:30px;border-radius:999px;display:grid;place-items:center}
+.apptabs svg{width:24px;height:24px}
+.apptabs a[aria-current]{font-weight:800}.apptabs a[aria-current] span{background:#FFA51F}
+</style>
 </head><body>
 <title>Планировщик трипа</title>
+<script>
+/* только вид: раскладывает готовый план по трём вкладкам */
+(function () {
+  var view = null, sel = null, wkOpen = false;
+  window.essKeep = function () {
+    var ex = document.getElementById("exbox"), res = document.getElementById("res");
+    if (ex && res && res.contains(ex)) res.parentNode.insertBefore(ex, res);
+  };
+  window.essView = function () {
+    var pl = document.getElementById("planner"), res = document.getElementById("res");
+    if (!pl || !res) return;
+    pl.classList.add("pv");
+    var ex = document.getElementById("exbox");
+    var old = res.querySelector(".vsw"); if (old) old.remove();
+    var kids = [].slice.call(res.children), zone = "";
+    kids.forEach(function (el) {
+      if (el.matches("h2.sub-title") && /Календарь/.test(el.textContent)) zone = "route";
+      else if (el.matches("h2.sub-title") && /Неделя/.test(el.textContent)) { zone = "train"; el.setAttribute("data-v", "none"); el.hidden = true; return; }
+      if (el.matches("p.meta") && zone === "train") { el.hidden = true; return; }
+      if (el.matches(".actions")) { el.setAttribute("data-v", "set"); zone = "route"; return; }
+      if (el.id === "welcome" || /Нужны оценки зон/.test(el.textContent.slice(0, 40))) return;
+      if (zone) el.setAttribute("data-v", zone);
+    });
+    var stick = res.querySelector(".stick");
+    if (stick && !res.querySelector(".otherwk")) {
+      var t = document.createElement("button"); t.type = "button"; t.className = "otherwk"; t.setAttribute("data-v", "train");
+      t.innerHTML = "<span>Другая неделя или фаза</span><span aria-hidden=true>▾</span>";
+      stick.before(t);
+      t.onclick = function () { wkOpen = !wkOpen; stick.classList.toggle("shut", !wkOpen); t.setAttribute("aria-expanded", String(wkOpen)); };
+      stick.classList.toggle("shut", !wkOpen); t.setAttribute("aria-expanded", String(wkOpen));
+    }
+    var w = document.getElementById("workout"), sess = w ? [].slice.call(w.querySelectorAll(":scope > .sess")) : [];
+    if (sess.length && !w.querySelector(".schips")) {
+      var names = sess.map(function (x) { var m = x.querySelector("h3").textContent.match(/Сессия\s+([A-ZА-Я])/); return m ? m[1] : "?"; });
+      var def = sess.findIndex(function (x) { return x.classList.contains("next") || x.open; });
+      if (def < 0) def = Math.max(0, sess.findIndex(function (x) { return !x.classList.contains("completed"); }));
+      var cur = names.indexOf(sel) >= 0 ? names.indexOf(sel) : def;
+      var chips = document.createElement("div"); chips.className = "schips";
+      var pick = function (n) { sess.forEach(function (x, i) { x.classList.toggle("off", i !== n); if (i === n && x.tagName === "DETAILS") x.open = true; chips.children[i].setAttribute("aria-pressed", String(i === n)); }); };
+      names.forEach(function (n, i) {
+        var b = document.createElement("button"); b.type = "button"; b.textContent = "Сессия " + n + (sess[i].classList.contains("completed") ? " ✓" : "");
+        b.onclick = function () { sel = n; pick(i); }; chips.appendChild(b);
+      });
+      sess[0].before(chips); pick(cur);
+      var last = sess[sess.length - 1];
+      [].slice.call(w.querySelectorAll(":scope > .card:not(.warn)")).reverse().forEach(function (c) { if (c.compareDocumentPosition(last) & 4) last.after(c); });
+    }
+    if (view === null) view = sess.length && res.querySelector(":scope > .now-card") ? "train" : "set";
+    var sw = document.createElement("div"); sw.className = "vsw";
+    [["train", "Тренировка"], ["route", "Маршрут"], ["set", "Настройки"]].forEach(function (v) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = v[1]; b.setAttribute("data-view", v[0]);
+      b.onclick = function () { show(v[0]); }; sw.appendChild(b);
+    });
+    var card = res.querySelector(":scope > .now-card"); if (card) card.after(sw); else res.prepend(sw);
+    if (ex) sw.after(ex);
+    var add = document.getElementById("addTrip"); if (add) add.addEventListener("click", function () { show("set"); document.getElementById("trip").scrollIntoView({ block: "center" }); }, true);
+    show(view);
+  };
+  function show(v) {
+    view = v; var pl = document.getElementById("planner"); pl.setAttribute("data-view", v);
+    if (v === "set") document.getElementById("settings").open = true;
+    pl.querySelectorAll(".vsw button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === v)); });
+  }
+  document.addEventListener("click", function (e) {
+    var n = e.target.closest && e.target.closest("#planner #workout .it .nmx"); if (!n) return;
+    var it = n.parentNode.parentNode, was = it.classList.contains("open"), top = n.getBoundingClientRect().top;
+    document.querySelectorAll("#planner #workout .it.open").forEach(function (x) { x.classList.remove("open"); x.querySelectorAll("details").forEach(function (d) { d.open = false; }); });
+    if (!was) it.classList.add("open");
+    window.scrollBy(0, n.getBoundingClientRect().top - top); /* нажатое упражнение остаётся под пальцем */
+  });
+})();
+</script>
 <script>
 (function () {
   try { var l = document.createElement("link"); l.rel = "stylesheet";
@@ -272,7 +390,7 @@ a.mark { color: inherit; text-decoration: none; } a.mark:focus-visible { outline
 <small class="shore" id="awayDate"></small>
 </section></div>
 <div class="wrap" id="planner">
-  <div class="essbar"><a class="esslogo" href="../home/" aria-label="eat sleep surf, на главную"><img src="../logo/logo-line.svg" alt="eat sleep surf"></a><a class="essme" href="../cabinet/" aria-label="Мой кабинет" title="Мой кабинет"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.8 7.2-4.8s5.9 1.6 7.2 4.8"/></svg></a></div>
+  <div class="essbar"><a class="esslogo" href="../home/" aria-label="eat sleep surf, на главную"><img src="../logo/logo-line-dark.svg" alt="eat sleep surf"></a><a class="essme" href="../cabinet/" aria-label="Мой кабинет" title="Мой кабинет"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.8 7.2-4.8s5.9 1.6 7.2 4.8"/></svg></a></div>
   <header class="hero">
     <div class="eyebrow">Твой план до трипа</div>
     <h1>Планировщик трипа</h1>
@@ -1098,7 +1216,9 @@ function render() {
     (calH.trim() ? '<h2 class="sub-title">Календарь фаз</h2>' + calH : '') + h.slice(mAct, mRep) + h.slice(mHist);
   $("intro").hidden = !!(bs && !state.ex);
   if (!settingsInit) { settingsInit = true; $("settings").open = !bs || !!state.ex; }
+  if (window.essKeep) window.essKeep();
   res.innerHTML = h;
+  if (window.essView) window.essView();
   if ($("openSB")) $("openSB").onclick = function () { state.over["М3S"] = "R2"; touch(); };
   if ($("addTrip")) $("addTrip").onclick = function () { $("settings").open = true; var t = $("trip"); t.scrollIntoView({ block: "center" }); try { t.focus(); if (t.showPicker) t.showPicker(); } catch (e) {} };
   try { var sk = res.querySelector(".stick"), wt = res.querySelector(".tabs.small"); if (sk && wt) sk.appendChild(wt); if (sk) Array.prototype.forEach.call(sk.querySelectorAll(".tabs"), function (t) { var c = t.querySelector("input:checked"); if (c && c.parentNode) t.scrollLeft = Math.max(0, c.parentNode.offsetLeft - 16); }); } catch (e) {}
@@ -1179,5 +1299,6 @@ window.__tripPure = { layout: layout, bsPlan: bsPlan, psPlan: psPlan, startSteps
 </script>
 
 <script src="../inapp.js"></script>
+<nav class="apptabs" aria-label="Разделы"><a href="../home/"><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 19c2-9 8-14 14-13 3 .5 4 3 3 5-1-2-4-2-5 0-1 3 2 7 8 8z"/></svg></span>Главная</a><a href="../trips-planner/" aria-current=page><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20c0-3 3-3 6-3s5-1 5-3-2-3-4-3-4-1-4-3M17 12V3l5 2.5L17 8M4 21.2a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z"/></svg></span>Маршрут</a><a href="../programs/"><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2c-3 4-3.5 12 0 18 3.5-6 3-14 0-18zM5 5c-2.5 3-2.5 9 0 14 2.5-5 2.5-11 0-14zM19 5c-2.500 3-2.500 9 0 14 2.500-5 2.500-11 0-14zM3 22h18"/></svg></span>Программы</a><a href="../cabinet/"><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7.5 11.2c0-1.700 2.700-1.700 2.800 0 .2-1.700 2.800-1.700 3 0 .2-1.600 2.600-1.600 2.900-.2L20 7.400c1.500-1.300 3.300.8 2 2.200L17.8 14.6c-.2 3.600-2.4 6-5.6 6s-5.2-1.800-5.800-4.600L1.700 12.4c-1.300-1.300.3-3.200 1.800-2.200l4 2.700zM10.300 11.200v3.2M13.300 11.200v3.2"/></svg></span>Я</a></nav>
 <script src="../menu.js"></script>
 </body></html>
