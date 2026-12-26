@@ -26,16 +26,34 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="../app.css">
+<style>
+.mid{display:flex;flex-direction:column;align-items:center;min-width:0;flex:1;padding:0 6px}
+.where{max-width:100%;min-height:32px;margin:0 0 -10px;padding:0 6px;border:0;background:none;color:#C45300;font:800 15px/1.2 Manrope,system-ui,sans-serif;letter-spacing:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.box{display:block;position:relative}
+.box input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.box:focus-within .date{outline:3px solid #3F9C80;outline-offset:2px}
+.date{white-space:nowrap}
+.ask{margin:-4px 0 0;padding:0 22px 18px}
+.ask .row{display:flex;gap:8px}
+.ask input{flex:1;min-width:0;box-sizing:border-box;color:#17302A}
+.ask input::placeholder{color:#8A9A93;font-weight:600}
+.ok{min-height:48px;padding:0 16px;border:0;border-radius:12px;background:#17302A;color:#FBF9F0;font-size:15px;cursor:pointer}
+.tip{margin:0;padding:0 22px 14px;font-size:13px;color:#C45300}
+.tip[hidden],.ask[hidden],.where[hidden]{display:none}
+</style>
 </head>
 <body>
 <div class="app">
 <header class="top"><a href="../home/" aria-label="eat sleep surf, на главную"><img src="../logo/logo-line.svg" alt="eat sleep surf"></a></header>
 <div class="teeth" aria-hidden="true"></div>
 <h1>Выбери вылет</h1>
-<a class="ticket" id="ticket" href="../trips-planner/">
-<div class="route h"><span>дом</span><svg width="84" height="30" viewBox="0 0 84 30" aria-hidden="true"><path d="M2 20Q14 6 26 20t24 0 24 0" fill="none" stroke="#3F9C80" stroke-width="3" stroke-linecap="round"/><path d="M70 12l12 7-12 7Z" fill="#3F9C80"/></svg><span>океан</span></div>
+<div class="ticket" id="ticket">
+<div class="route h"><span>дом</span><span class="mid"><svg width="84" height="30" viewBox="0 0 84 30" aria-hidden="true"><path d="M2 20Q14 6 26 20t24 0 24 0" fill="none" stroke="#3F9C80" stroke-width="3" stroke-linecap="round"/><path d="M70 12l12 7-12 7Z" fill="#3F9C80"/></svg><button type="button" class="where" id="twhere" hidden></button></span><span>океан</span></div>
 <div class="cut"></div>
-<div class="when"><div><span class="cap">дата вылета</span><span class="date h" id="tdate">Выбрать дату</span></div><div class="days"><b class="h" id="tdays">?</b><small>дней на форму</small></div></div></a>
+<div class="when"><label class="f"><span class="cap">дата вылета</span><span class="box"><span class="date h" id="tdate" aria-hidden="true">Выбрать дату</span><input type="date" id="tinput" aria-label="Дата вылета"></span></label><div class="days"><b class="h" id="tdays">?</b><small id="tword">дней на форму</small></div></div>
+<form class="ask" id="task" hidden><label class="cap" for="tplace">куда летишь</label><span class="row"><input class="date h" id="tplace" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Бали, Шри-Ланка…"><button class="ok h" type="submit">Готово</button></span></form>
+<p class="tip" id="ttip" hidden>Дата вылета: с завтрашнего дня.</p>
+</div>
 <a class="srs" href="../srs/"><span class="ring"><b class="h">?</b><small class="h">из 10</small></span><span><span class="h">Проверь готовность к океану</span><span class="s">Surf-Ready Score: бесплатно, 11 тестов дома, 30 минут</span></span></a>
 <div class="q h">Едешь с кемпом?</div>
 <div class="camp"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#FFA51F" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 4C12 14 12 28 20 36 28 28 28 14 20 4ZM20 11v18"/></svg>Здесь появятся даты серф-кемпов</div>
@@ -44,15 +62,57 @@
 <svg class="wave" viewBox="0 0 390 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C60 40 96 8 150 8c36 0 40 26 22 32 4-12-14-14-16-4 14 22 84 16 134 8 40-6 70-2 100 4v22H0Z" fill="#3F9C80"/><path d="M0 56q33-14 65-2t65-2 65 2 65-4 65 4 65-2v18H0Z" fill="#D2EDE0"/></svg>
 <nav class="tabs" aria-label="Разделы"><a href="../home/" aria-current=page><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 19c2-9 8-14 14-13 3 .5 4 3 3 5-1-2-4-2-5 0-1 3 2 7 8 8z"/></svg></span>Главная</a><a href="../trips-planner/"><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20c0-3 3-3 6-3s5-1 5-3-2-3-4-3-4-1-4-3M17 12V3l5 2.5L17 8M4 21.2a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z"/></svg></span>Маршрут</a><a href="../programs/"><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2c-3 4-3.5 12 0 18 3.5-6 3-14 0-18zM5 5c-2.5 3-2.5 9 0 14 2.5-5 2.5-11 0-14zM19 5c-2.500 3-2.500 9 0 14 2.500-5 2.500-11 0-14zM3 22h18"/></svg></span>Программы</a><a href="../cabinet/"><span><svg viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7.5 11.2c0-1.700 2.700-1.700 2.800 0 .2-1.700 2.800-1.700 3 0 .2-1.600 2.600-1.600 2.900-.2L20 7.400c1.500-1.300 3.300.8 2 2.200L17.8 14.6c-.2 3.600-2.4 6-5.6 6s-5.2-1.800-5.800-4.600L1.700 12.4c-1.300-1.300.3-3.200 1.800-2.200l4 2.700zM10.300 11.200v3.2M13.300 11.200v3.2"/></svg></span>Я</a></nav>
 <script>
-/* Только читает дату из планировщика, ничего не записывает */
-try {
-  var t = JSON.parse(localStorage.getItem("ess-trip-v2")), p = t && String(t.trip || "").split("-");
-  if (p && p.length === 3) {
-    var d = new Date(+p[0], +p[1] - 1, +p[2]), now = new Date(); now.setHours(0, 0, 0, 0);
-    var left = Math.round((d - now) / 864e5);
-    if (left >= 0) { document.getElementById("tdate").textContent = d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }); document.getElementById("tdays").textContent = left; }
+/* Дата и место прямо из билета. Пишем в те же данные, что и планировщик (ess-trip-v2),
+   и по тем же правилам: дата — с завтрашнего дня, новая дата = новый стартовый замер. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function load() { try { var t = JSON.parse(localStorage.getItem("ess-trip-v2")); return t && typeof t === "object" ? t : null; } catch (e) { return null; } }
+  function save(t) { try { localStorage.setItem("ess-trip-v2", JSON.stringify(t)); } catch (e) {} }
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function word(n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? "день" : a >= 2 && a <= 4 && (b < 12 || b > 14) ? "дня" : "дней"; }
+  var away = false, editing = false;
+  function paint() {
+    var t = load() || {}, today = iso(new Date()), p = String(t.trip || "").split("-");
+    away = !!t.trip && t.trip <= today;
+    if (p.length === 3) {
+      var d = new Date(+p[0], +p[1] - 1, +p[2]), now = new Date(); now.setHours(0, 0, 0, 0);
+      var left = Math.round((d - now) / 864e5);
+      $("tdate").textContent = d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+      $("tdays").textContent = away ? "✓" : left; $("tword").textContent = away ? "ты в трипе" : word(left) + " на форму";
+    } else { $("tdate").textContent = "Выбрать дату"; $("tdays").textContent = "?"; $("tword").textContent = "дней на форму"; }
+    $("tinput").value = t.trip || ""; var m = new Date(); m.setDate(m.getDate() + 1); $("tinput").min = iso(m);
+    var place = (t.info && t.info.place) || "";
+    if (document.activeElement !== $("tplace")) $("tplace").value = place;
+    /* окно «куда» появляется после даты и прячется после ввода; место переезжает под стрелку */
+    $("task").hidden = !(editing || (t.trip && !place));
+    $("twhere").hidden = !place || editing; $("twhere").textContent = place; $("twhere").setAttribute("aria-label", "Куда: " + place + ". Изменить");
   }
-} catch (e) {}
+  $("tinput").addEventListener("click", function (e) {
+    if (away) { e.preventDefault(); location.href = "../trips-planner/"; return; } /* в трипе: даты меняются в планировщике */
+    try { this.showPicker(); } catch (x) {}
+  });
+  $("tinput").addEventListener("change", function () {
+    if (away) return;
+    var v = this.value, t = load() || {};
+    /* iOS при открытии календаря сразу подставляет сегодняшнюю дату */
+    if (v && v <= iso(new Date())) { $("ttip").hidden = false; return; }
+    $("ttip").hidden = true; if (!v && !t.trip) return;
+    t.trip = v; t.baseZ = null; save(t); paint();
+  });
+  $("tplace").addEventListener("input", function () {
+    var v = this.value.trim(), t = load() || {};
+    if (!v && !(t.info && t.info.place)) return;
+    t.info = t.info || {}; if (v) t.info.place = v; else delete t.info.place;
+    save(t);
+  });
+  function done() { editing = false; $("tplace").blur(); paint(); }
+  $("tplace").addEventListener("focus", function () { editing = true; });
+  $("task").addEventListener("submit", function (e) { e.preventDefault(); done(); });
+  $("tplace").addEventListener("blur", function () { setTimeout(function () { if (editing && document.activeElement !== $("tplace")) done(); }, 150); });
+  $("twhere").addEventListener("click", function () { editing = true; paint(); $("tplace").focus(); });
+  window.addEventListener("pageshow", paint);
+  paint();
+})();
 </script>
 </div>
 <script src="../inapp.js"></script>
